@@ -6,6 +6,7 @@ import { enlaceWhatsapp, useConfiguracion } from '../lib/consultas'
 const enlaces = [
   { to: '/', texto: 'Inicio' },
   { to: '/navidad/', texto: 'Navidad', externo: true },
+  { to: '/historias', texto: 'Historias' },
 ]
 
 export function Logo({ claro = false }) {

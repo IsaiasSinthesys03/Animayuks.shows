@@ -8,6 +8,7 @@ import { Aviso, Cargando } from './components/ui'
 import PublicLayout from './public/PublicLayout'
 import Landing from './public/landing/Landing'
 import Pagina from './public/Pagina'
+const Historias = lazy(() => import('./public/historias/Historias'))
 
 // /navidad sin diagonal final: la landing de Navidad es un archivo aparte (public/navidad/index.html)
 function IrANavidad() {
@@ -32,6 +33,7 @@ createRoot(document.getElementById('root')).render(
                   <Route path="paginas/:slug" element={<Pagina />} />
                 </Route>
                 {/* /entrar, /login, /admin, /reservar… ya no existen en el sitio público */}
+                <Route path="historias/:slug?" element={<Suspense fallback={null}><Historias /></Suspense>} />
                 <Route path="navidad" element={<IrANavidad />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
