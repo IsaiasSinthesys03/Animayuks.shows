@@ -10,7 +10,7 @@ const reducirMovimiento = () => window.matchMedia('(prefers-reduced-motion: redu
 // ancho de la ventana: fija la versión de computadora o la de teléfono.
 const ESTILOS = {
   sitio: {
-    seccion: 'h-[45vh] max-h-[720px] min-h-[320px] sm:min-h-[350px] md:h-[65vh] md:min-h-[520px]',
+    seccion: 'min-h-[max(45vh,320px)] sm:min-h-[max(45vh,350px)] md:min-h-[min(max(65vh,520px),720px)]',
     tarjeta: 'w-[calc(100%-1rem)] max-w-[1100px] rounded-2xl sm:w-[90%] sm:rounded-[2.5rem] md:w-[75%]',
     personaje: 'right-[-5%] h-[80%] w-[140px] translate-y-[2%] min-[390px]:w-[155px] sm:w-[220px] md:right-[-2%] md:h-[100%] md:w-[250px] md:translate-y-[6%] lg:h-[105%] lg:w-[300px] lg:translate-y-[12%] xl:w-[420px] 2xl:w-[480px]',
     halo: 'right-10 bottom-16 size-[150px] blur-[40px] md:right-20 md:bottom-32 md:size-[400px] md:blur-[100px]',
@@ -84,6 +84,25 @@ function VideoFondo({ src }) {
  * Carrusel principal. Solo descarga el video del banner visible.
  * `vistaPrevia`: 'escritorio' o 'telefono' para mostrar un solo banner en el panel.
  */
+/** Etiqueta, título, descripción y botón de un banner */
+function TextoBanner({ b, e }) {
+  return (
+    <div className={e.texto}>
+      {b.etiqueta && (
+        <span className={`inline-flex items-center rounded-full border border-white/10 bg-black/40 font-quicksand font-bold text-white backdrop-blur-md ${e.etiqueta}`}>
+          <span className={`rounded-full ${e.punto}`} style={{ backgroundColor: b.color }} aria-hidden /> {b.etiqueta}
+        </span>
+      )}
+      <h2 className={`font-bungee leading-[1.1] tracking-tight break-words text-white drop-shadow-xl ${e.titulo}`}>
+        {b.titulo}
+        {b.titulo_resaltado && <span className="block drop-shadow-lg" style={{ color: b.color }}>{b.titulo_resaltado}</span>}
+      </h2>
+      {b.descripcion && <p className={`font-quicksand font-medium text-slate-100 drop-shadow-md ${e.descripcion}`}>{b.descripcion}</p>}
+      <BotonBanner banner={b} e={e} />
+    </div>
+  )
+}
+
 export default function CarruselBanners({ banners, vistaPrevia = null }) {
   const [activo, setActivo] = useState(0)
   const [pausado, setPausado] = useState(false)
@@ -116,6 +135,13 @@ export default function CarruselBanners({ banners, vistaPrevia = null }) {
       onBlur={() => setEncima(false)}
       className={`relative flex w-full items-center justify-center overflow-hidden ${e.seccion}`}
     >
+      {!vistaPrevia && (
+        <div aria-hidden className={`invisible relative ${e.tarjeta}`}>
+          <div className={`grid py-10 sm:py-14 ${e.contenedor}`}>
+            {banners.map((b, i) => <div key={b.id ?? i} className="[grid-area:1/1]"><TextoBanner b={b} e={e} /></div>)}
+          </div>
+        </div>
+      )}
       {banners.map((b, i) => {
         let posicion = 2 // 0: actual, -1: anterior, 1: siguiente, 2: oculto
         if (i === activo) posicion = 0
@@ -153,19 +179,7 @@ export default function CarruselBanners({ banners, vistaPrevia = null }) {
             )}
 
             <div className={`relative z-20 flex h-full w-full items-center ${e.contenedor}`}>
-              <div className={e.texto}>
-                {b.etiqueta && (
-                  <span className={`inline-flex items-center rounded-full border border-white/10 bg-black/40 font-quicksand font-bold text-white backdrop-blur-md ${e.etiqueta}`}>
-                    <span className={`rounded-full ${e.punto}`} style={{ backgroundColor: b.color }} aria-hidden /> {b.etiqueta}
-                  </span>
-                )}
-                <h2 className={`font-bungee leading-[1.1] tracking-tight break-words text-white drop-shadow-xl ${e.titulo}`}>
-                  {b.titulo}
-                  {b.titulo_resaltado && <span className="block drop-shadow-lg" style={{ color: b.color }}>{b.titulo_resaltado}</span>}
-                </h2>
-                {b.descripcion && <p className={`font-quicksand font-medium text-slate-100 drop-shadow-md ${e.descripcion}`}>{b.descripcion}</p>}
-                <BotonBanner banner={b} e={e} />
-              </div>
+              <TextoBanner b={b} e={e} />
             </div>
           </div>
         )
