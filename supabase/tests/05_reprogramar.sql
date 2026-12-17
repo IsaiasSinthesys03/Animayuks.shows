@@ -48,19 +48,19 @@ grant execute on function pg_temp.h(int, text) to anon, authenticated;
 
 -- Reservaciones de prueba
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000005a1', 'aal', 'aal2')::text, true);
 select set_config('prueba.r1', (public.crear_reservacion('a0000000-0000-4000-8000-000000000510', null, pg_temp.h(0, '12:00'), '99994', 'Calle', 'Colonia')).id::text, true);
 select set_config('prueba.r2', (public.crear_reservacion('a0000000-0000-4000-8000-000000000510', null, pg_temp.h(0, '16:00'), '99994', 'Calle', 'Colonia')).id::text, true);
 select set_config('prueba.r4', (public.crear_reservacion('a0000000-0000-4000-8000-000000000510', null, pg_temp.h(0, '18:00'), '99994', 'Calle', 'Colonia')).id::text, true);
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005a2', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005a2', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000005a2', 'aal', 'aal2')::text, true);
 select set_config('prueba.r3', (public.crear_reservacion('a0000000-0000-4000-8000-000000000510', null, pg_temp.h(7, '10:00'), '99994', 'Calle', 'Colonia')).id::text, true);
 reset role;
 
 -- ── Cliente 1 ───────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000005a1', 'aal', 'aal2')::text, true);
 
 do $$
 declare r public.reservaciones; total_antes numeric;
@@ -120,7 +120,7 @@ update public.reservaciones
  where id = current_setting('prueba.r2')::uuid;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000005a1', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.reprogramar_reservacion(current_setting('prueba.r2')::uuid, pg_temp.h(7, '18:00'));
   raise exception 'PRUEBA FALLIDA G03: reprogramó con menos de 72 h';
@@ -132,7 +132,7 @@ reset role;
 
 -- ── Cliente 2 no toca reservaciones ajenas ──────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005a2', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005a2', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000005a2', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.reprogramar_reservacion(current_setting('prueba.r1')::uuid, pg_temp.h(7, '18:00'));
   raise exception 'PRUEBA FALLIDA G07: el cliente 2 reprogramó una reservación ajena';
@@ -143,7 +143,7 @@ reset role;
 
 -- ── Administrador ───────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000005ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000005ad', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin
@@ -185,7 +185,7 @@ end $$;
 reset role;
 
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 do $$ begin
   perform public.reprogramar_reservacion(current_setting('prueba.r1')::uuid, pg_temp.h(7, '18:00'));
   raise exception 'PRUEBA FALLIDA G11: el visitante reprogramó';

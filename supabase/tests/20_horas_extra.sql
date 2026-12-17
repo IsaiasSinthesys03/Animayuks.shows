@@ -83,7 +83,7 @@ end $$;
 
 -- Día especial de 10:00 a 11:00: el show base y el alargado empiezan a las 10:00
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000020ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000020ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000020ad', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.guardar_dia_especial(current_setting('prueba.sab')::date + 14, null, 'Corto',
     '[{"abre":"10:00","cierra":"11:00","modo":"intervalo","intervalo_min":60}]');
@@ -104,7 +104,7 @@ end $$;
 
 -- ── Cliente ─────────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000020a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000020a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000020a1', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin
@@ -151,7 +151,7 @@ reset role;
 
 -- Otra persona aparta con +1 h: el bloque alargado bloquea a los demás
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000020a2', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000020a2', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000020a2', 'aal', 'aal2')::text, true);
 do $$
 declare t public.retenciones;
 begin
@@ -162,7 +162,7 @@ begin
 end $$;
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000020a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000020a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000020a1', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.crear_reservacion('a0000000-0000-4000-8000-00000000200a', null, pg_temp.h(7, '13:00'), '99949', 'Calle', 'Colonia');
   raise exception 'PRUEBA FALLIDA X07: reservó encima de un apartado con tiempo extra';
@@ -200,7 +200,7 @@ update public.shows set precio_hora_extra = 800 where id = 'a0000000-0000-4000-8
 
 -- ── Admin ───────────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000020ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000020ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000020ad', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones; t text;
 begin
@@ -250,7 +250,7 @@ end $$;
 reset role;
 
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 do $$ begin
   begin
     perform public.cambiar_horas_extra(current_setting('prueba.r1')::uuid, 60);

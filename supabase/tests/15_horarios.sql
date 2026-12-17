@@ -54,7 +54,7 @@ grant execute on function pg_temp.h(int, text), pg_temp.horas(int) to anon, auth
 
 -- ── Admin arma la semana: solo sábados, mañana cada 2 h y tarde a horas exactas ─
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000015ad', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.guardar_horario_semana((
     select jsonb_agg(jsonb_build_object('dia_semana', d, 'activo', d = 6, 'max_shows', case when d = 6 then 2 end,
@@ -63,7 +63,7 @@ do $$ begin
           {"abre":"16:00","cierra":"21:00","modo":"horas","horas":["20:30","16:00","18:00","16:00"]}]'::jsonb
         else '[{"abre":"10:00","cierra":"20:00","modo":"intervalo","intervalo_min":60}]'::jsonb end))
       from generate_series(0, 6) d));
-  if (select horas from public.horario_franjas where dia_semana = 6 and modo = 'horas') <> array['16:00','18:00','20:30']::time[] then
+  if (select horas from public.horario_franjas where show_id is null and dia_semana = 6 and modo = 'horas') <> array['16:00','18:00','20:30']::time[] then
     raise exception 'PRUEBA FALLIDA H01: no ordenó ni quitó repetidas las horas exactas';
   end if;
 end $$;
@@ -105,13 +105,13 @@ do $$ begin
   exception when check_violation then null;
   end;
   insert into public.horario_franjas (dia_semana, abre, cierra, modo, intervalo_min) values (6, '13:00', '16:00', 'intervalo', 60);
-  delete from public.horario_franjas where dia_semana = 6 and abre = '13:00';
+  delete from public.horario_franjas where show_id is null and dia_semana = 6 and abre = '13:00';
   raise notice 'H05 ok: rechaza franjas encimadas, horas fuera de la franja y cierres al revés; acepta franjas pegadas';
 end $$;
 
 -- ── Cliente 1 ───────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000015a1', 'aal', 'aal2')::text, true);
 
 do $$ begin
   perform public.crear_reservacion('a0000000-0000-4000-8000-000000001510', null, pg_temp.h(0, '10:00'), '99989', 'Calle', 'Colonia');
@@ -151,7 +151,7 @@ reset role;
 
 -- ── Días especiales ─────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000015ad', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.guardar_dia_especial(current_setting('prueba.sab')::date + 7, 1, 'Evento especial',
     '[{"abre":"10:00","cierra":"14:00","modo":"intervalo","intervalo_min":60}]');
@@ -176,13 +176,13 @@ end $$;
 
 -- Máximo 1 en el día especial: el apartado vigente de otra persona ya lo llena
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015a2', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015a2', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000015a2', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.apartar_horario('a0000000-0000-4000-8000-000000001510', null, '{}', '99989', pg_temp.h(7, '10:00'));
 end $$;
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000015a1', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.crear_reservacion('a0000000-0000-4000-8000-000000001510', null, pg_temp.h(7, '12:00'), '99989', 'Calle', 'Colonia');
   raise exception 'PRUEBA FALLIDA H08: no contó el apartado de otra persona';
@@ -194,7 +194,7 @@ reset role;
 
 -- El admin puede salirse de horario y del máximo, dejando el motivo
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000015ad', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin
@@ -226,7 +226,7 @@ end $$;
 
 -- ── Vista previa y permisos ─────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000015ad', 'aal', 'aal2')::text, true);
 do $$
 declare t text;
 begin
@@ -265,7 +265,7 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000015a1', 'aal', 'aal2')::text, true);
 do $$
 declare n int;
 begin
@@ -289,7 +289,7 @@ end $$;
 reset role;
 
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 do $$ begin
   begin
     perform 1 from public.horario_franjas;
@@ -307,7 +307,7 @@ reset role;
 
 -- ── H14: la franja marca el inicio; el show puede terminar después de medianoche ─
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000015ad', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.guardar_dia_especial(current_setting('prueba.sab')::date + 35, null, 'Noche',
     '[{"abre":"17:00","cierra":"23:59","modo":"intervalo","intervalo_min":30}]');
@@ -319,7 +319,7 @@ do $$ begin
   end if;
 end $$;
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000015a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000015a1', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin

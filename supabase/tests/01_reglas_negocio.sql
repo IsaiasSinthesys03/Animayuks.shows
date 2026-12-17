@@ -79,7 +79,7 @@ end $$;
 
 -- ── Visitante sin cuenta ────────────────────────────────────────────────────
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 
 do $$ begin
   if exists (select 1 from public.shows where slug = 'prueba-show-oculto') then
@@ -127,7 +127,7 @@ reset role;
 
 -- ── Cliente 1 ───────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000000a1', 'aal', 'aal2')::text, true);
 
 do $$
 declare r public.reservaciones;
@@ -259,7 +259,7 @@ reset role;
 
 -- ── Cliente 2 no ve lo del cliente 1 ────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000a2', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000a2', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000000a2', 'aal', 'aal2')::text, true);
 
 do $$ begin
   if (select count(*) from public.reservaciones) <> 0 or (select count(*) from public.pagos) <> 0
@@ -280,7 +280,7 @@ reset role;
 
 -- ── Administrador ───────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000000ad', 'aal', 'aal2')::text, true);
 
 do $$ begin
   if (select count(*) from public.reservaciones r join public.clientes c on c.id = r.cliente_id
@@ -337,7 +337,7 @@ reset role;
 
 -- ── Cancelación por el cliente 1 ────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000000a1', 'aal', 'aal2')::text, true);
 
 do $$
 declare

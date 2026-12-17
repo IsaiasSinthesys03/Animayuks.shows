@@ -61,7 +61,7 @@ grant execute on function pg_temp.cuadra(public.reservaciones) to authenticated;
 
 -- ── Cliente ─────────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000017a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000017a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000017a1', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin
@@ -90,7 +90,7 @@ do $$ begin
 end $$;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000017a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000017a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000017a1', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin
@@ -104,7 +104,7 @@ reset role;
 
 -- ── Admin ───────────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000017ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000017ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000017ad', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin
@@ -158,7 +158,7 @@ end $$;
 
 -- ── Permisos ────────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000017a2', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000017a2', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000017a2', 'aal', 'aal2')::text, true);
 do $$ begin
   if exists (select 1 from public.reservaciones where id = current_setting('prueba.r1')::uuid) then
     raise exception 'PRUEBA FALLIDA B09: un cliente ve el desglose de otro';

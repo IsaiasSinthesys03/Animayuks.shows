@@ -74,7 +74,7 @@ delete from public.landing_banners where titulo = 'ok';
 
 -- ── Visitante ───────────────────────────────────────────────────────────────
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 
 do $$
 declare n int;
@@ -111,7 +111,7 @@ reset role;
 
 -- ── Cliente ─────────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000aa1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000aa1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-000000000aa1', 'aal', 'aal2')::text, true);
 
 do $$
 declare n int;
@@ -141,7 +141,7 @@ reset role;
 
 -- ── Administrador ───────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000aad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000aad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-000000000aad', 'aal', 'aal2')::text, true);
 
 do $$
 begin

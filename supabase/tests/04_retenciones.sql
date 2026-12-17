@@ -48,7 +48,7 @@ grant execute on function pg_temp.h(text) to anon, authenticated;
 
 -- ── Cliente 1 aparta el sábado a las 14:00 ─────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000004a1', 'aal', 'aal2')::text, true);
 
 do $$
 declare r public.retenciones;
@@ -67,7 +67,7 @@ reset role;
 
 -- ── Cliente 2 y visitantes ya no lo ven ni lo pueden tomar ──────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004a2', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004a2', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000004a2', 'aal', 'aal2')::text, true);
 
 do $$
 declare horas time[];
@@ -117,7 +117,7 @@ end $$;
 reset role;
 
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 do $$
 declare horas time[];
 begin
@@ -141,7 +141,7 @@ update public.retenciones set expira_en = now() - interval '1 minute'
  where usuario_id = 'a0000000-0000-4000-8000-0000000004a2';
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000004a1', 'aal', 'aal2')::text, true);
 do $$ begin
   if not exists (select 1 from public.horarios_disponibles('a0000000-0000-4000-8000-000000000410', null, '{}', '99995',
                                                            current_setting('prueba.sab')::date) where inicio = pg_temp.h('17:00')) then
@@ -163,7 +163,7 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004a2', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004a2', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000004a2', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin
@@ -202,7 +202,7 @@ select (public.apartar_horario('a0000000-0000-4000-8000-000000000410', null, '{}
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000004a1', 'aal', 'aal2')::text, true);
 do $$ begin
   if exists (select 1 from public.retenciones) then
     raise exception 'PRUEBA FALLIDA H12: el cliente 1 ve el apartado del cliente 2';
@@ -211,7 +211,7 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000004ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000004ad', 'aal', 'aal2')::text, true);
 do $$ begin
   if not exists (select 1 from public.retenciones where usuario_id = 'a0000000-0000-4000-8000-0000000004a2') then
     raise exception 'PRUEBA FALLIDA H12: el admin no ve los apartados';

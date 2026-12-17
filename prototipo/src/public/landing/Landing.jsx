@@ -1,10 +1,7 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ChevronRight, Play } from 'lucide-react'
-import { useBannersLanding, useConfiguracion, useContenidoLanding, useShows, useVideosLanding } from '../../lib/consultas'
-import { pesos, ventaAbierta } from '../../lib/format'
-import { urlImagen } from '../../lib/api'
-import { Cargando, Cartel, ErrorCarga } from '../../components/ui'
+import { Play } from 'lucide-react'
+import { useBannersLanding, useContenidoLanding, useVideosLanding } from '../../lib/consultas'
+import { Cargando, ErrorCarga } from '../../components/ui'
 import VerificadorCP from '../../components/VerificadorCP'
 import CarruselBanners from './CarruselBanners'
 
@@ -48,32 +45,6 @@ function Letrero({ contenido }) {
   )
 }
 
-const FORMAS_PIEDRA = ['rounded-[34px_22px_38px_20px]', 'rounded-[22px_38px_20px_34px]', 'rounded-[38px_20px_30px_26px]', 'rounded-[20px_32px_24px_40px]']
-
-/** Los pasos son piedras sobre un sendero que atraviesa la selva */
-function Sendero({ contenido, anticipo }) {
-  return (
-    <section className="relative z-10 mx-auto max-w-6xl px-4 pt-16 pb-10 sm:px-6 lg:pt-20">
-      <h2 className="font-bungee text-3xl leading-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] md:text-4xl">{contenido.pasos_titulo}</h2>
-      <div className="relative mt-14">
-        <svg aria-hidden viewBox="0 0 1000 120" preserveAspectRatio="none" fill="none" className="pointer-events-none absolute inset-x-0 -top-3 hidden h-28 w-full lg:block">
-          <path d="M70 10 C 190 10 210 100 365 100 S 520 10 640 10 S 800 100 910 100" stroke="#e9b83f" strokeWidth="4" strokeLinecap="round" strokeDasharray="2 14" vectorEffect="non-scaling-stroke" />
-        </svg>
-        <span aria-hidden className="absolute top-4 bottom-10 left-[1.65rem] border-l-4 border-dotted border-maiz sm:hidden" />
-        <ol className="relative grid gap-y-12 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
-          {contenido.pasos.map((p, i) => (
-            <li key={i} className={`relative border-[3px] border-[#3a2212] bg-gradient-to-b from-[#ecd3ae] to-[#d4ad82] px-5 pt-10 pb-6 shadow-[0_5px_0_#3a2212,0_12px_22px_rgba(0,0,0,0.4)] ${FORMAS_PIEDRA[i % 4]} ${i % 2 ? 'lg:mt-20' : ''}`}>
-              <span className="absolute -top-7 left-1 flex size-14 items-center justify-center rounded-full border-[3px] border-[#3a2212] bg-maiz font-bungee text-2xl text-[#3a2212] shadow-[0_3px_0_#3a2212] sm:left-4">{i + 1}</span>
-              <h3 className="text-lg leading-snug font-bold text-[#251206]">{p.titulo.replaceAll('{anticipo}', anticipo)}</h3>
-              <p className="mt-1.5 leading-relaxed font-semibold text-[#3a2212]">{p.texto.replaceAll('{anticipo}', anticipo)}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  )
-}
-
 function Portada({ contenido }) {
   return (
     <section className="mx-auto max-w-5xl px-4 py-16 text-center text-white sm:px-6 sm:py-24">
@@ -83,64 +54,8 @@ function Portada({ contenido }) {
       </h1>
       {contenido.portada_descripcion && <p className="mx-auto mt-5 max-w-2xl text-lg font-semibold drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{contenido.portada_descripcion}</p>}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link to="/shows" className="inline-flex h-12 items-center rounded-full bg-white px-6 font-bold text-tinta">Ver la cartelera</Link>
-        <Link to="/reservar" className="inline-flex h-12 items-center rounded-full bg-maiz px-6 font-bold text-tinta">Reservar ahora</Link>
+        <a href="/navidad/" className="inline-flex h-12 items-center rounded-full bg-maiz px-6 font-bold text-tinta">Show navideño</a>
       </div>
-    </section>
-  )
-}
-
-function TarjetaShow({ show, indice }) {
-  const par = indice % 2 === 0
-  const ventana = par ? { top: '12%', right: '10%', bottom: '25.5%', left: '12%' } : { top: '13%', right: '8%', bottom: '25%', left: '10%' }
-  const imagen = urlImagen(show.imagen_principal)
-  const contorno = { textShadow: '1.5px 1.5px 0 #fff, -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 0 2px 4px rgba(255,255,255,0.7)' }
-  return (
-    <Link to={`/shows/${show.slug}`} aria-label={show.nombre} className="group relative block w-full overflow-hidden drop-shadow-xl transition-all duration-300 hover:scale-[1.03] hover:drop-shadow-2xl" style={{ aspectRatio: '3 / 4.35' }}>
-      <div className="absolute z-0 overflow-hidden bg-white" style={ventana}>
-        {imagen ? <img src={imagen} alt="" loading="lazy" className="size-full object-cover" /> : <Cartel show={show} tam="sm" className="size-full" />}
-      </div>
-      <img src={`/landing/marco-${par ? 1 : 2}.webp`} alt="" className="pointer-events-none absolute inset-0 z-10 size-full" />
-      <div className="absolute inset-x-[12%] bottom-[9%] z-20 flex items-center justify-between gap-1 font-quicksand">
-        <div className="min-w-0 flex-1" style={contorno}>
-          <h3 className="line-clamp-2 text-[11px] leading-tight font-extrabold text-tinta md:text-sm">{show.nombre}</h3>
-          <p className="num mt-0.5 text-xs leading-none font-black text-tinta md:text-base">{pesos(show.precio_base)}</p>
-        </div>
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#3a2212] bg-maiz shadow-[0_2px_0_#3a2212] md:size-11" aria-hidden>
-          <ChevronRight className="size-4 text-[#3a2212] md:size-5" />
-        </span>
-      </div>
-    </Link>
-  )
-}
-
-function ShowsDestacados({ contenido }) {
-  const shows = useShows()
-  const lista = (shows.data ?? [])
-    .filter((s) => s.activo && ventaAbierta(s))
-    .sort((a, b) => Number(b.destacado) - Number(a.destacado) || a.orden - b.orden)
-    .slice(0, 4)
-  if (shows.data && lista.length === 0) return null
-  return (
-    <section className="relative overflow-hidden py-8 sm:py-12">
-      <img src="/landing/hojas.webp" alt="" className="pointer-events-none absolute -top-2 left-0 z-10 hidden w-full max-w-[1020px] -scale-x-100 lg:block" />
-      <div className="relative z-20 mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-        <div className="mb-8 flex flex-col gap-5 min-[390px]:flex-row min-[390px]:items-end min-[390px]:justify-between sm:mb-12">
-          <div>
-            <h2 className="font-bungee text-3xl leading-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] md:text-4xl">
-              {contenido.shows_titulo} <span className="text-maiz">{contenido.shows_resaltado}</span>
-            </h2>
-            {contenido.shows_subtitulo && <p className="mt-2 font-bold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">{contenido.shows_subtitulo}</p>}
-          </div>
-          {contenido.shows_boton && <Link to="/shows" className={claseBoton3D}>{contenido.shows_boton} <ChevronRight className="size-4" aria-hidden /></Link>}
-        </div>
-        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:gap-5 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible lg:px-0 lg:pb-0">
-          {lista.map((s, i) => (
-            <div key={s.id} className="w-[150px] shrink-0 snap-start sm:w-[200px] lg:w-auto"><TarjetaShow show={s} indice={i} /></div>
-          ))}
-        </div>
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-[#3a2212] via-[#3a2212]/80 to-transparent" />
     </section>
   )
 }
@@ -223,7 +138,7 @@ function Experiencia({ contenido, videos }) {
             {contenido.videos_titulo} <span className="block text-maiz">{contenido.videos_resaltado}</span>
           </h2>
           {contenido.videos_descripcion && <p className="mx-auto max-w-xl text-sm leading-relaxed font-semibold text-white sm:text-base lg:mx-0">{contenido.videos_descripcion}</p>}
-            {contenido.videos_boton && <div><Link to="/reservar" className={claseBoton3D}>{contenido.videos_boton} <Play className="size-4" aria-hidden /></Link></div>}
+            {contenido.videos_boton && <div><a href="/navidad/" className={claseBoton3D}>{contenido.videos_boton} <Play className="size-4" aria-hidden /></a></div>}
           </div>
           <Claqueta />
         </div>
@@ -258,10 +173,10 @@ function Personajes({ contenido, videos }) {
 
 export default function Landing() {
   const contenido = useContenidoLanding()
-  const { data: banners = [] } = useBannersLanding()
+  const { data: todos = [] } = useBannersLanding()
+  // Los banners que llevan a secciones que ya no existen (shows, reservar, cuenta) no se muestran
+  const banners = todos.filter((b) => !/^\/(shows|reservar|entrar|mi-cuenta|cobertura|preguntas-frecuentes)\b/.test(b.enlace ?? ''))
   const { data: videos = [] } = useVideosLanding()
-  const { data: cfg } = useConfiguracion()
-  const anticipo = cfg ? Number(cfg.anticipo_porcentaje) : 50
 
   if (contenido.isLoading) return <Cargando className="min-h-[60vh]" />
   if (contenido.isError) return <ErrorCarga onReintentar={contenido.refetch} />
@@ -275,8 +190,6 @@ export default function Landing() {
         <div className="relative z-10 pt-6 sm:pt-10">
           <div className="relative z-20">{banners.length > 0 ? <CarruselBanners banners={banners} /> : <Portada contenido={c} />}</div>
           <Letrero contenido={c} />
-          <Sendero contenido={c} anticipo={anticipo} />
-          <ShowsDestacados contenido={c} />
         </div>
       </div>
 

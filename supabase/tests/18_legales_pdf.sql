@@ -21,7 +21,7 @@ end $$;
 
 -- El cliente antiguo acepta las versiones vigentes
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000018a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000018a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000018a1', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.aceptar_paginas(array['aviso-de-privacidad', 'terminos', 'politica-de-cancelacion']);
   if exists (select 1 from public.legales_pendientes()) then
@@ -32,7 +32,7 @@ reset role;
 
 -- ── Admin sube y publica un PDF ─────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000018ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000018ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000018ad', 'aal', 'aal2')::text, true);
 do $$
 declare v_antes int; v int;
 begin
@@ -85,7 +85,7 @@ reset role;
 
 -- ── Avisos al cliente ───────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000018a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000018a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000018a1', 'aal', 'aal2')::text, true);
 do $$ begin
   if (select string_agg(slug, ',' order by slug) from public.legales_pendientes()) <> 'politica-de-cancelacion,terminos' then
     raise exception 'PRUEBA FALLIDA L06: pendientes tras publicar: %', (select string_agg(slug, ',' order by slug) from public.legales_pendientes());
@@ -120,7 +120,7 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000018a2', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000018a2', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000018a2', 'aal', 'aal2')::text, true);
 do $$ begin
   if exists (select 1 from public.legales_pendientes()) then
     raise exception 'PRUEBA FALLIDA L07: se le piden documentos a quien nunca aceptó ni reservó';
@@ -130,7 +130,7 @@ end $$;
 reset role;
 
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 do $$ begin
   if not exists (select 1 from public.paginas_versiones where slug = 'terminos') then
     raise exception 'PRUEBA FALLIDA L08: el visitante no ve el historial de un documento publicado';
@@ -146,7 +146,7 @@ reset role;
 
 -- ── Admin: conteos y archivos inmutables ───────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000018ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000018ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000018ad', 'aal', 'aal2')::text, true);
 do $$
 declare n int;
 begin

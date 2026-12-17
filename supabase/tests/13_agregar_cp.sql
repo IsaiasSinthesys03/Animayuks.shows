@@ -19,7 +19,7 @@ insert into public.zonas (id, nombre, codigos_postales) values
   ('a0000000-0000-4000-8000-000000000d02', 'Agregar B', array['00602']);
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000da1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000da1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-000000000da1', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.agregar_cp_a_zona('a0000000-0000-4000-8000-000000000d01', '00601');
   raise exception 'PRUEBA FALLIDA G01: el cliente agregó un código';
@@ -29,7 +29,7 @@ end $$;
 reset role;
 
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 do $$ begin
   perform public.agregar_cp_a_zona('a0000000-0000-4000-8000-000000000d01', '00601');
   raise exception 'PRUEBA FALLIDA G01: el visitante agregó un código';
@@ -39,7 +39,7 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000dad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000dad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-000000000dad', 'aal', 'aal2')::text, true);
 do $$
 declare z public.zonas;
 begin

@@ -61,7 +61,7 @@ grant execute on function pg_temp.h(int, text) to anon, authenticated;
 
 -- ── N01–N03: reservación en línea ───────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000007a1', 'aal', 'aal2')::text, true);
 select set_config('prueba.r1', (public.crear_reservacion('a0000000-0000-4000-8000-000000000710', null, pg_temp.h(0, '16:00'), '99992', 'Calle Uno 1', 'Centro')).id::text, true);
 select set_config('prueba.r2', (public.crear_reservacion('a0000000-0000-4000-8000-000000000710', null, pg_temp.h(0, '12:00'), '99992', 'Calle Dos 2', 'Centro')).id::text, true);
 select set_config('prueba.r3', (public.crear_reservacion('a0000000-0000-4000-8000-000000000710', null, pg_temp.h(7, '12:00'), '99992', 'Calle Tres 3', 'Centro')).id::text, true);
@@ -99,7 +99,7 @@ end $$;
 
 -- ── N04: cliente presencial sin correo ──────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000007ad', 'aal', 'aal2')::text, true);
 select set_config('prueba.r4', (public.crear_reservacion('a0000000-0000-4000-8000-000000000710', null, pg_temp.h(7, '16:00'), '99992', 'Calle Cuatro 4', 'Centro',
        p_cliente => '{"nombre":"Cliente Presencial","telefono":"3300000074"}')).id::text, true);
 insert into public.pagos (reservacion_id, monto, metodo, tipo, registrado_por)
@@ -136,7 +136,7 @@ end $$;
 
 -- ── N06: cancelación ────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000007a1', 'aal', 'aal2')::text, true);
 select (public.cancelar_reservacion(current_setting('prueba.r1')::uuid, 'Prueba')).monto_reembolsable;
 reset role;
 
@@ -152,7 +152,7 @@ end $$;
 
 -- ── N07: reprogramación ─────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000007a1', 'aal', 'aal2')::text, true);
 select (public.reprogramar_reservacion(current_setting('prueba.r3')::uuid, pg_temp.h(7, '18:00'))).reprogramaciones;
 reset role;
 
@@ -251,7 +251,7 @@ end $$;
 
 -- ── N12: recordatorio y resumen diario ──────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000007ad', 'aal', 'aal2')::text, true);
 -- Reservaciones forzadas a las 21:30 (fuera de horario) pasado mañana y mañana
 select set_config('prueba.r5', (public.crear_reservacion('a0000000-0000-4000-8000-000000000710', null,
        (((now() at time zone 'America/Mexico_City')::date + 2) + time '21:30') at time zone 'America/Mexico_City',
@@ -291,7 +291,7 @@ end $$;
 
 -- ── N13: permisos ───────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000007a1', 'aal', 'aal2')::text, true);
 do $$ begin
   if exists (select 1 from public.notificaciones) or exists (select 1 from public.plantillas_correo) then
     raise exception 'PRUEBA FALLIDA N13: un cliente lee la bandeja de salida o las plantillas';
@@ -310,7 +310,7 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000007ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000007ad', 'aal', 'aal2')::text, true);
 do $$
 declare fallida bigint;
 begin

@@ -39,7 +39,7 @@ end $$;
 
 -- Cliente reserva y acepta documentos
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000019a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000019a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000019a1', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin
@@ -52,7 +52,7 @@ reset role;
 
 -- Admin aprueba un pago y confirma
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000019ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000019ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000019ad', 'aal', 'aal2')::text, true);
 do $$
 declare n int; t text;
 begin
@@ -81,7 +81,7 @@ reset role;
 
 -- Permisos
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000019a2', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000019a2', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000019a2', 'aal', 'aal2')::text, true);
 do $$ begin
   if exists (select 1 from public.aceptaciones_legales where usuario_id = 'a0000000-0000-4000-8000-0000000019a1') then
     raise exception 'PRUEBA FALLIDA D03: un cliente ve las aceptaciones de otro';

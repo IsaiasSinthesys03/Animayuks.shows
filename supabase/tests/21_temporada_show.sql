@@ -69,7 +69,7 @@ end $$;
 
 -- ── Cliente ─────────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000021a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000021a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000021a1', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin
@@ -87,7 +87,7 @@ reset role;
 -- Periodo de venta todavía no abierto (empieza mañana)
 update public.shows set venta_desde = (now() at time zone 'America/Mexico_City')::date + 1 where id = 'a0000000-0000-4000-8000-00000000210a';
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000021a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000021a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000021a1', 'aal', 'aal2')::text, true);
 do $$ begin
   begin
     perform public.crear_reservacion('a0000000-0000-4000-8000-00000000210a', null, pg_temp.h(8, '12:00'), '99939', 'Calle', 'Colonia');
@@ -102,7 +102,7 @@ reset role;
 -- Periodo de venta ya cerrado (terminó ayer): la reservación existente sí se puede reprogramar
 update public.shows set venta_desde = null, venta_hasta = (now() at time zone 'America/Mexico_City')::date - 1 where id = 'a0000000-0000-4000-8000-00000000210a';
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000021a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000021a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000021a1', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin
@@ -119,7 +119,7 @@ reset role;
 
 -- ── Admin ───────────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000021ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000021ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000021ad', 'aal', 'aal2')::text, true);
 do $$
 declare r public.reservaciones;
 begin

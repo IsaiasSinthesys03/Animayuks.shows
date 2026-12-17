@@ -44,7 +44,7 @@ grant execute on function pg_temp.h(text) to anon, authenticated;
 
 -- Dos pendientes del cliente 1: la de las 12:00 sin pago y la de las 16:00 con anticipo pagado
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000006a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000006a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000006a1', 'aal', 'aal2')::text, true);
 select set_config('prueba.sin_pago', (public.crear_reservacion('a0000000-0000-4000-8000-000000000610', null, pg_temp.h('12:00'), '99993', 'Calle', 'Colonia')).id::text, true);
 select set_config('prueba.pagada',   (public.crear_reservacion('a0000000-0000-4000-8000-000000000610', null, pg_temp.h('16:00'), '99993', 'Calle', 'Colonia')).id::text, true);
 reset role;
@@ -82,11 +82,11 @@ end $$;
 
 -- Retenciones: una vencida (cliente 1) y una vigente (cliente 2)
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000006a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000006a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000006a1', 'aal', 'aal2')::text, true);
 select (public.apartar_horario('a0000000-0000-4000-8000-000000000610', null, '{}', '99993', pg_temp.h('10:00'))).id is not null as apartado;
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000006a2', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000006a2', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000006a2', 'aal', 'aal2')::text, true);
 select (public.apartar_horario('a0000000-0000-4000-8000-000000000610', null, '{}', '99993', pg_temp.h('18:00'))).id is not null as apartado;
 reset role;
 update public.retenciones set expira_en = now() - interval '1 minute'
@@ -113,7 +113,7 @@ do $$ begin
 end $$;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000006a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000006a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000006a1', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.expirar_pendientes();
   raise exception 'PRUEBA FALLIDA X05: un cliente ejecutó expirar_pendientes()';

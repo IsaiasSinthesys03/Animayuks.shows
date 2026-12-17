@@ -72,7 +72,7 @@ values ('a0000000-0000-4000-8000-000000000012', 'prueba-show-sin-modalidad', 'Sh
 
 -- ── Visitante ───────────────────────────────────────────────────────────────
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 do $$ begin
   if not exists (select 1 from public.modalidades where id = 'a0000000-0000-4000-8000-000000000041') then
     raise exception 'PRUEBA FALLIDA M01: el visitante no ve una modalidad activa';
@@ -92,7 +92,7 @@ reset role;
 
 -- ── Cliente ─────────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000000a1', 'aal', 'aal2')::text, true);
 
 do $$
 declare r public.reservaciones;
@@ -142,7 +142,7 @@ reset role;
 
 -- ── Admin ───────────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000000ad', 'aal', 'aal2')::text, true);
 do $$ begin
   update public.modalidades set cargo = 800 where id = 'a0000000-0000-4000-8000-000000000041';
   if (select cargo from public.modalidades where id = 'a0000000-0000-4000-8000-000000000041') <> 800 then

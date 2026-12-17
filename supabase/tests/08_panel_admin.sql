@@ -13,7 +13,7 @@ update public.perfiles set rol = 'admin' where id = 'a0000000-0000-4000-8000-000
 
 -- ── Administrador ───────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000008ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000008ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000008ad', 'aal', 'aal2')::text, true);
 
 do $$ begin
   update public.configuracion
@@ -109,7 +109,7 @@ reset role;
 
 -- ── Cliente: sube su comprobante ────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000008a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000008a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000008a1', 'aal', 'aal2')::text, true);
 
 do $$ begin
   insert into storage.objects (bucket_id, name) values ('comprobantes', 'a0000000-0000-4000-8000-0000000008a1/r/comprobante.jpg');
@@ -147,7 +147,7 @@ reset role;
 
 -- ── Administrador: revisa el comprobante ────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000008ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000008ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000008ad', 'aal', 'aal2')::text, true);
 
 do $$
 declare e text; pagado numeric;
@@ -169,7 +169,7 @@ reset role;
 
 -- ── Borrar zonas (migración 12) ─────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000008ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000008ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000008ad', 'aal', 'aal2')::text, true);
 do $$
 declare n int;
 begin
@@ -187,7 +187,7 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000008a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000008a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000008a1', 'aal', 'aal2')::text, true);
 do $$
 declare n int;
 begin

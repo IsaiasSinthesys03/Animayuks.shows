@@ -72,7 +72,7 @@ end $$;
 
 -- ── Reservación existente: sábado 14:00 en la zona A ────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000003a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000003a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000003a1', 'aal', 'aal2')::text, true);
 select public.crear_reservacion('a0000000-0000-4000-8000-000000000310', null,
        (current_setting('prueba.sab')::date + time '14:00') at time zone 'America/Mexico_City',
        '99997', 'Calle', 'Colonia') is not null as reservada;
@@ -133,7 +133,7 @@ end $$;
 -- ── D08: calendario del mes ─────────────────────────────────────────────────
 -- Domingo: su único horario (10:00) queda reservado → 'lleno'
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000003a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000003a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000003a1', 'aal', 'aal2')::text, true);
 select public.crear_reservacion('a0000000-0000-4000-8000-000000000310', null,
        (current_setting('prueba.sab')::date + 1 + time '10:00') at time zone 'America/Mexico_City',
        '99997', 'Calle', 'Colonia') is not null as reservada;
@@ -170,7 +170,7 @@ end $$;
 
 -- ── D09: coherencia calendario ↔ reservación ────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000003a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000003a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000003a1', 'aal', 'aal2')::text, true);
 
 do $$
 declare
@@ -209,7 +209,7 @@ reset role;
 
 -- ── D10–D11: permisos y show oculto ─────────────────────────────────────────
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 
 do $$
 declare sab date := current_setting('prueba.sab')::date;
@@ -247,7 +247,7 @@ reset role;
 
 -- ── D12: el admin bloquea fechas aunque el candado sea interno ──────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000003ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000003ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000003ad', 'aal', 'aal2')::text, true);
 do $$ begin
   insert into public.bloqueos (inicio, fin, motivo)
   values (now() + interval '300 days', now() + interval '301 days', 'Bloqueo admin de prueba');

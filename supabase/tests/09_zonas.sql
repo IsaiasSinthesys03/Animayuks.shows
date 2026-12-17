@@ -145,7 +145,7 @@ end $$;
 
 -- ── Cliente ─────────────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000009a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000009a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000009a1', 'aal', 'aal2')::text, true);
 
 do $$
 declare r public.reservaciones;
@@ -194,7 +194,7 @@ reset role;
 
 -- ── Administrador ───────────────────────────────────────────────────────────
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000009ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000009ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000009ad', 'aal', 'aal2')::text, true);
 do $$ begin
   -- El admin puede salirse del horario, pero solo dejando el motivo
   begin
@@ -210,7 +210,7 @@ reset role;
 
 -- ── Visitante: búsqueda en el catálogo ──────────────────────────────────────
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 do $$
 declare t text;
 begin

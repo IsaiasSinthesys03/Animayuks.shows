@@ -34,7 +34,7 @@ do $$ begin
 end $$;
 
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 do $$
 declare m jsonb := public.mapa_cobertura();
 begin
@@ -68,7 +68,7 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000ba1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000ba1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-000000000ba1', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.mapa_zonas_admin();
   raise exception 'PRUEBA FALLIDA M05: el cliente abrió el mapa del panel';
@@ -78,7 +78,7 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000bad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000bad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-000000000bad', 'aal', 'aal2')::text, true);
 do $$
 declare
   m jsonb := public.mapa_zonas_admin();

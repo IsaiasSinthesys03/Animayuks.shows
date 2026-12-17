@@ -31,7 +31,7 @@ select 'a0000000-0000-4000-8000-000000000220', c.id, 'a0000000-0000-4000-8000-00
 
 -- ── Visitante ──
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 
 do $$ begin
   if (select count(*) from public.configuracion) <> 1 then
@@ -63,7 +63,7 @@ reset role;
 
 -- ── Cliente ──
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000002a1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000002a1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000002a1', 'aal', 'aal2')::text, true);
 
 do $$
 declare n int;
@@ -118,7 +118,7 @@ reset role;
 
 -- ── Administrador ──
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000002ad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000002ad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-0000000002ad', 'aal', 'aal2')::text, true);
 
 do $$
 declare v_antes int; v_despues int;

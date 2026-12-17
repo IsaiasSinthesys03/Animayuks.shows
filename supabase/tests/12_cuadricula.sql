@@ -20,7 +20,7 @@ values ('a0000000-0000-4000-8000-000000000c01', 'Cuad villa A', array['Estado Cu
 select set_config('prueba.contornos', (select count(*) from public.cp_contornos)::text, true);
 
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true);
 do $$ begin
   perform public.cuadricula_cp_admin();
   raise exception 'PRUEBA FALLIDA Q01: el visitante obtuvo la cuadrícula';
@@ -30,7 +30,7 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000ca1', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000ca1', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-000000000ca1', 'aal', 'aal2')::text, true);
 do $$ begin
   perform public.cuadricula_cp_admin();
   raise exception 'PRUEBA FALLIDA Q02: el cliente obtuvo la cuadrícula';
@@ -40,7 +40,7 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000cad', true);
+select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000cad', true), set_config('request.jwt.claims', json_build_object('sub', 'a0000000-0000-4000-8000-000000000cad', 'aal', 'aal2')::text, true);
 do $$
 declare
   m jsonb := public.cuadricula_cp_admin();

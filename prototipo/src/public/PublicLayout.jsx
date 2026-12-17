@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Menu, MessageCircle, UserRound, X } from 'lucide-react'
-import { useAuth } from '../auth'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Menu, MessageCircle, X } from 'lucide-react'
 import { enlaceWhatsapp, useConfiguracion } from '../lib/consultas'
-import AvisoLegales from './AvisoLegales'
 
 const enlaces = [
-  { to: '/shows', texto: 'Shows' },
-  { to: '/cobertura', texto: '¿Llegamos a tu zona?' },
-  { to: '/mi-cuenta', texto: 'Mis reservaciones' },
+  { to: '/', texto: 'Inicio' },
+  { to: '/navidad/', texto: 'Navidad', externo: true },
 ]
 
 export function Logo({ claro = false }) {
@@ -21,19 +18,9 @@ export function Logo({ claro = false }) {
 }
 
 export default function PublicLayout() {
-  const { usuario, esAdmin, recuperando, terminarRecuperacion } = useAuth()
   const { data: cfg } = useConfiguracion()
   const [menu, setMenu] = useState(false)
   const { pathname } = useLocation()
-  const navigate = useNavigate()
-
-  // Un enlace de recuperar contraseña siempre termina donde se elige la nueva,
-  // aunque Supabase lo haya mandado a otra página
-  useEffect(() => {
-    if (!recuperando) return
-    terminarRecuperacion()
-    if (pathname !== '/restablecer') navigate('/restablecer', { replace: true })
-  }, [recuperando, pathname, navigate, terminarRecuperacion])
 
   const whatsapp = enlaceWhatsapp(cfg)
 
@@ -48,34 +35,24 @@ export default function PublicLayout() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
           <Logo />
           <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
-            {enlaces.map((e) => (
-              <NavLink
-                key={e.to}
-                to={e.to}
-                className={({ isActive }) =>
-                  `rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${isActive ? 'bg-agua-soft text-selva-900' : 'text-tinta hover:bg-butaca'}`
-                }
-              >
-                {e.texto}
-              </NavLink>
-            ))}
+            {enlaces.map((e) =>
+              e.externo ? (
+                <a key={e.to} href={e.to} className="rounded-full px-4 py-2 text-[15px] font-medium text-tinta transition-colors hover:bg-butaca">{e.texto}</a>
+              ) : (
+                <NavLink
+                  key={e.to}
+                  to={e.to}
+                  end
+                  className={({ isActive }) =>
+                    `rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${isActive ? 'bg-agua-soft text-selva-900' : 'text-tinta hover:bg-butaca'}`
+                  }
+                >
+                  {e.texto}
+                </NavLink>
+              ),
+            )}
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
-            {esAdmin && (
-              <Link to="/admin" aria-label="Panel de administración" className="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full bg-agua-soft px-2.5 text-sm font-semibold text-selva-900 hover:bg-agua">
-                <LayoutDashboard className="size-5" /> <span className="hidden min-[420px]:inline">Panel</span>
-              </Link>
-            )}
-            <Link
-              to={usuario ? '/mi-cuenta' : '/entrar'}
-              className="inline-flex size-10 items-center justify-center rounded-full bg-butaca text-tinta hover:bg-linea"
-              aria-label={usuario ? 'Mi cuenta' : 'Entrar'}
-            >
-              <UserRound className="size-5" />
-            </Link>
-            <Link to="/reservar" className="hidden h-10 items-center rounded-full bg-selva-600 px-5 text-[15px] font-semibold text-white hover:bg-selva-700 sm:inline-flex">
-              Reservar
-            </Link>
             <button className="inline-flex size-10 items-center justify-center rounded-full hover:bg-butaca md:hidden" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label="Menú">
               {menu ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
@@ -83,19 +60,15 @@ export default function PublicLayout() {
         </div>
         {menu && (
           <nav className="entra border-t border-linea px-4 pt-2 pb-4 md:hidden" aria-label="Menú móvil">
-            {esAdmin && (
-              <Link to="/admin" className="flex items-center gap-2 rounded-xl bg-agua-soft px-3 py-3 text-base font-semibold text-selva-900">
-                <LayoutDashboard className="size-5" /> Panel de administración
-              </Link>
+            {enlaces.map((e) =>
+              e.externo ? (
+                <a key={e.to} href={e.to} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-butaca">{e.texto}</a>
+              ) : (
+                <NavLink key={e.to} to={e.to} end className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-butaca">
+                  {e.texto}
+                </NavLink>
+              ),
             )}
-            {enlaces.map((e) => (
-              <NavLink key={e.to} to={e.to} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-butaca">
-                {e.texto}
-              </NavLink>
-            ))}
-            <Link to="/reservar" className="mt-2 flex h-12 items-center justify-center rounded-full bg-selva-600 font-semibold text-white">
-              Reservar un show
-            </Link>
           </nav>
         )}
       </header>
@@ -119,15 +92,12 @@ export default function PublicLayout() {
           </div>
           <div className="flex flex-col gap-1.5 text-sm">
             <p className="font-semibold text-white">Información</p>
-            <Link to="/preguntas-frecuentes" className="hover:text-white">Preguntas frecuentes</Link>
             <Link to="/paginas/politica-de-cancelacion" className="hover:text-white">Política de cancelación</Link>
             <Link to="/paginas/aviso-de-privacidad" className="hover:text-white">Aviso de privacidad</Link>
             <Link to="/paginas/terminos" className="hover:text-white">Términos y condiciones</Link>
           </div>
         </div>
       </footer>
-
-      <AvisoLegales />
 
       {whatsapp && (
         <a
