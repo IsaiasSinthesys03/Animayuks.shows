@@ -1,18 +1,107 @@
 // Edge Function: firmar-subida
-// Da permiso temporal al panel para subir o borrar videos de banners en Cloudflare R2.
+// Da permiso temporal al panel para subir o borrar archivos en Cloudflare R2:
+// videos de banners y archivos de las Historias (páginas, portada y narración).
 // Las llaves de R2 viven solo en los secretos de Supabase y nunca llegan al navegador.
 //
-// Acciones (POST con JSON):
-//   { "accion": "subir", "tipo": "video/mp4", "tamano": 123456 } -> { url_subida, url_publica }
-//   { "accion": "borrar", "url": "https://media.animayuks.com/landing/banners/x.mp4" } -> { ok: true }
+// Acciones (POST con JSON). Solo una sesión de admin con Google Authenticator.
+//   Banners (igual que antes):
+//     { "accion": "subir", "tipo": "video/mp4", "tamano": 123 }            -> { url_subida, url_publica, cabeceras }
+//     { "accion": "borrar", "url": "https://media.../landing/banners/x.mp4" } -> { ok: true }
+//   Historias:
+//     { "accion": "subir-lote", "historia_id": "uuid",
+//       "archivos": [{ "contexto": "historia-pagina", "tipo": "image/webp", "tamano": 123 }, ...] }
+//                                                                          -> { archivos: [{ url_subida, url_publica, cabeceras }] }
+//     { "accion": "borrar-lote", "historia_id": "uuid", "urls": ["https://media.../historias/uuid/p/x.webp"] }
+//                                                                          -> { ok: true, borrados: n }
+//     { "accion": "borrar-historia", "historia_id": "uuid" }               -> { ok: true, borrados: n }
+//
+// El navegador debe enviar en el PUT exactamente las "cabeceras" que devuelve la firma.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { AwsClient } from 'npm:aws4fetch@1'
 
+// ── REGLAS (funciones puras, se prueban sin red) ─────────────────────────────
+const MB = 1024 * 1024
+export const MAX_LOTE = 130
+export const MAX_BORRAR = 300
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+const CACHE_PARA_SIEMPRE = 'public, max-age=31536000, immutable'
+
+type Contexto = {
+  tipos: Record<string, string>
+  maximo: number
+  carpeta: (historia: string) => string
+  prefijo?: string
+  error: string
+  cache?: string
+}
+
+export const CONTEXTOS: Record<string, Contexto> = {
+  banner: {
+    tipos: { 'video/mp4': 'mp4', 'video/webm': 'webm' },
+    maximo: 50 * MB,
+    carpeta: () => 'landing/banners',
+    error: 'Solo se aceptan videos MP4 o WebM de menos de 50 MB.',
+  },
+  'historia-pagina': {
+    tipos: { 'image/webp': 'webp' },
+    maximo: 3 * MB,
+    carpeta: (h) => `historias/${h}/p`,
+    error: 'Cada página debe ser una imagen WebP de menos de 3 MB.',
+    cache: CACHE_PARA_SIEMPRE,
+  },
+  'historia-portada': {
+    tipos: { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' },
+    maximo: 3 * MB,
+    carpeta: (h) => `historias/${h}`,
+    prefijo: 'portada-',
+    error: 'La portada debe ser WebP, JPG o PNG de menos de 3 MB.',
+    cache: CACHE_PARA_SIEMPRE,
+  },
+  'historia-audio': {
+    tipos: { 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/webm': 'webm', 'audio/ogg': 'ogg' },
+    maximo: 15 * MB,
+    carpeta: (h) => `historias/${h}/a`,
+    error: 'La narración debe ser MP3, M4A, WebM u OGG de menos de 15 MB.',
+    cache: CACHE_PARA_SIEMPRE,
+  },
+}
+
+export const esUuid = (v: unknown): v is string => typeof v === 'string' && UUID.test(v)
+
+/** Valida un archivo y decide su ruta. Devuelve { ruta, tipo, cache } o { error } */
+export function planearArchivo(contexto: string, tipo: unknown, tamano: unknown, historia: string | null, id: string) {
+  const c = CONTEXTOS[contexto]
+  if (!c) return { error: 'Tipo de archivo desconocido.' }
+  if (contexto !== 'banner' && !esUuid(historia)) return { error: 'Falta el cuento al que pertenece el archivo.' }
+  const t = String(tipo ?? '').toLowerCase().split(';')[0].trim()
+  const n = Number(tamano)
+  const extension = c.tipos[t]
+  if (!extension || !Number.isInteger(n) || n <= 0 || n > c.maximo) return { error: c.error }
+  return { ruta: `${c.carpeta(historia ?? '')}/${c.prefijo ?? ''}${id}.${extension}`, tipo: t, tamano: n, cache: c.cache }
+}
+
+/** Convierte una URL pública en la ruta dentro del bucket, solo si es de banners o del cuento indicado */
+export function rutaBorrable(url: unknown, publica: string, historia: string | null): string | null {
+  const u = String(url ?? '')
+  if (!u.startsWith(`${publica}/`) || u.includes('..') || u.includes('?') || u.includes('#')) return null
+  const ruta = u.slice(publica.length + 1)
+  if (historia === null) return /^landing\/banners\/[A-Za-z0-9._-]+$/.test(ruta) ? ruta : null
+  if (!esUuid(historia)) return null
+  const patron = new RegExp(`^historias/${historia}/((p|a)/)?[A-Za-z0-9._-]+$`)
+  return patron.test(ruta) ? ruta : null
+}
+
+/** Saca las llaves (Key) de una respuesta XML de ListObjectsV2 */
+export function llavesDeListado(xml: string): { llaves: string[]; siguiente: string | null } {
+  const llaves = [...xml.matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1].replace(/&amp;/g, '&'))
+  const truncado = /<IsTruncated>true<\/IsTruncated>/.test(xml)
+  const sig = xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/)?.[1] ?? null
+  return { llaves, siguiente: truncado ? sig : null }
+}
+// ── FIN REGLAS ───────────────────────────────────────────────────────────────
+
 const ORIGENES = ['https://animayuks.com', 'https://www.animayuks.com', 'http://localhost:5173', 'http://localhost:5174']
-const TIPOS: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm' }
-const TAMANO_MAXIMO = 50 * 1024 * 1024
-const CARPETA = 'landing/banners'
 const VIGENCIA_SEGUNDOS = 600
 
 const cabeceras = (origen: string | null) => ({
@@ -21,6 +110,18 @@ const cabeceras = (origen: string | null) => ({
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   Vary: 'Origin',
 })
+
+/** Borra varias rutas de R2, de 10 en 10. Un 404 cuenta como borrado. */
+async function borrarRutas(r2: AwsClient, base: string, rutas: string[]) {
+  let fallidos = 0
+  for (let i = 0; i < rutas.length; i += 10) {
+    const resultados = await Promise.all(
+      rutas.slice(i, i + 10).map((r) => r2.fetch(`${base}/${r}`, { method: 'DELETE' }).catch(() => null)),
+    )
+    fallidos += resultados.filter((x) => !x || (!x.ok && x.status !== 404)).length
+  }
+  return fallidos
+}
 
 Deno.serve(async (req) => {
   const origen = req.headers.get('origin')
@@ -33,7 +134,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cabeceras(origen) })
   if (req.method !== 'POST') return responder({ error: 'Método no permitido.' }, 405)
 
-  // Solo una sesión real con rol de administrador
+  // Solo una sesión real con rol de administrador (desde la migración 31 exige Google Authenticator)
   const autorizacion = req.headers.get('Authorization') ?? ''
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
     global: { headers: { Authorization: autorizacion } },
@@ -57,42 +158,95 @@ Deno.serve(async (req) => {
   const bucket = Deno.env.get('R2_BUCKET')
   const publica = Deno.env.get('R2_PUBLIC_URL')?.replace(/\/+$/, '')
   if (!cuenta || !llave || !secreto || !bucket || !publica) {
-    return responder({ error: 'El almacenamiento de videos no está configurado.' }, 500)
+    return responder({ error: 'El almacenamiento de archivos no está configurado.' }, 500)
   }
 
   const r2 = new AwsClient({ accessKeyId: llave, secretAccessKey: secreto, service: 's3', region: 'auto' })
   const base = `https://${cuenta}.r2.cloudflarestorage.com/${bucket}`
 
-  if (cuerpo.accion === 'subir') {
-    const tipo = String(cuerpo.tipo ?? '')
-    const tamano = Number(cuerpo.tamano)
-    const extension = TIPOS[tipo]
-    if (!extension) return responder({ error: 'Solo se aceptan videos MP4 o WebM.' }, 400)
-    if (!Number.isInteger(tamano) || tamano <= 0 || tamano > TAMANO_MAXIMO) {
-      return responder({ error: 'El video debe pesar menos de 50 MB.' }, 400)
-    }
-
-    // El nombre lo decide el servidor, y el permiso solo sirve para ese archivo, tipo y tamaño
-    const ruta = `${CARPETA}/${crypto.randomUUID()}.${extension}`
-    const url = new URL(`${base}/${ruta}`)
+  // Firma un PUT para una ruta: el permiso solo sirve para ese archivo, tipo, tamaño y caché
+  const firmar = async (plan: { ruta: string; tipo: string; tamano: number; cache?: string }) => {
+    const url = new URL(`${base}/${plan.ruta}`)
     url.searchParams.set('X-Amz-Expires', String(VIGENCIA_SEGUNDOS))
-    const firmada = await r2.sign(
-      new Request(url, { method: 'PUT', headers: { 'content-type': tipo, 'content-length': String(tamano) } }),
-      { aws: { signQuery: true, allHeaders: true } },
-    )
-    return responder({ url_subida: firmada.url, url_publica: `${publica}/${ruta}` })
+    const encabezados: Record<string, string> = { 'content-type': plan.tipo, 'content-length': String(plan.tamano) }
+    if (plan.cache) encabezados['cache-control'] = plan.cache
+    const firmada = await r2.sign(new Request(url, { method: 'PUT', headers: encabezados }), {
+      aws: { signQuery: true, allHeaders: true },
+    })
+    const paraNavegador: Record<string, string> = { 'Content-Type': plan.tipo }
+    if (plan.cache) paraNavegador['Cache-Control'] = plan.cache
+    return { url_subida: firmada.url, url_publica: `${publica}/${plan.ruta}`, cabeceras: paraNavegador }
+  }
+
+  const historia = cuerpo.historia_id === undefined ? null : String(cuerpo.historia_id)
+
+  // ── Banners: igual que antes ───────────────────────────────────────────────
+  if (cuerpo.accion === 'subir') {
+    const plan = planearArchivo('banner', cuerpo.tipo, cuerpo.tamano, null, crypto.randomUUID())
+    if ('error' in plan) return responder({ error: plan.error }, 400)
+    return responder(await firmar(plan))
   }
 
   if (cuerpo.accion === 'borrar') {
-    const direccion = String(cuerpo.url ?? '')
-    const prefijo = `${publica}/${CARPETA}/`
-    const nombre = direccion.startsWith(prefijo) ? direccion.slice(prefijo.length) : ''
-    if (!/^[A-Za-z0-9._-]+$/.test(nombre) || nombre.includes('..')) {
-      return responder({ error: 'Ese archivo no se puede borrar.' }, 400)
-    }
-    const respuesta = await r2.fetch(`${base}/${CARPETA}/${nombre}`, { method: 'DELETE' })
-    if (!respuesta.ok && respuesta.status !== 404) return responder({ error: 'No se pudo borrar el video.' }, 502)
+    const ruta = rutaBorrable(cuerpo.url, publica, null)
+    if (!ruta) return responder({ error: 'Ese archivo no se puede borrar.' }, 400)
+    const fallidos = await borrarRutas(r2, base, [ruta])
+    if (fallidos) return responder({ error: 'No se pudo borrar el video.' }, 502)
     return responder({ ok: true })
+  }
+
+  // ── Historias ──────────────────────────────────────────────────────────────
+  if (!esUuid(historia)) return responder({ error: 'Falta el cuento.' }, 400)
+
+  if (cuerpo.accion === 'subir-lote') {
+    const archivos = Array.isArray(cuerpo.archivos) ? cuerpo.archivos : []
+    if (archivos.length < 1 || archivos.length > MAX_LOTE) {
+      return responder({ error: `Se pueden subir de 1 a ${MAX_LOTE} archivos por vez.` }, 400)
+    }
+    // El cuento debe existir (evita carpetas basura en R2)
+    const { data: cuento, error: errorCuento } = await supabase.from('historias').select('id').eq('id', historia).maybeSingle()
+    if (errorCuento) return responder({ error: 'No se pudo revisar el cuento.' }, 502)
+    if (!cuento) return responder({ error: 'Ese cuento no existe.' }, 404)
+
+    const planes = []
+    for (const a of archivos as Record<string, unknown>[]) {
+      const contexto = String(a?.contexto ?? '')
+      if (contexto === 'banner') return responder({ error: 'Los videos de banners se suben por separado.' }, 400)
+      const plan = planearArchivo(contexto, a?.tipo, a?.tamano, historia, crypto.randomUUID())
+      if ('error' in plan) return responder({ error: plan.error }, 400)
+      planes.push(plan)
+    }
+    return responder({ archivos: await Promise.all(planes.map(firmar)) })
+  }
+
+  if (cuerpo.accion === 'borrar-lote') {
+    const urls = Array.isArray(cuerpo.urls) ? cuerpo.urls : []
+    if (urls.length > MAX_BORRAR) return responder({ error: `Se pueden borrar hasta ${MAX_BORRAR} archivos por vez.` }, 400)
+    const rutas = urls.map((u) => rutaBorrable(u, publica, historia))
+    if (rutas.some((r) => r === null)) return responder({ error: 'Alguno de esos archivos no pertenece a este cuento.' }, 400)
+    const fallidos = await borrarRutas(r2, base, rutas as string[])
+    if (fallidos) return responder({ error: `No se pudieron borrar ${fallidos} archivos.` }, 502)
+    return responder({ ok: true, borrados: rutas.length })
+  }
+
+  if (cuerpo.accion === 'borrar-historia') {
+    // Se llama después de borrar el cuento de la base: borra toda su carpeta
+    const rutas: string[] = []
+    let token: string | null = null
+    do {
+      const url = new URL(base)
+      url.searchParams.set('list-type', '2')
+      url.searchParams.set('prefix', `historias/${historia}/`)
+      if (token) url.searchParams.set('continuation-token', token)
+      const r = await r2.fetch(url.toString())
+      if (!r.ok) return responder({ error: 'No se pudo revisar la carpeta del cuento.' }, 502)
+      const { llaves, siguiente } = llavesDeListado(await r.text())
+      rutas.push(...llaves.filter((k) => k.startsWith(`historias/${historia}/`)))
+      token = siguiente
+    } while (token && rutas.length < 5000)
+    const fallidos = await borrarRutas(r2, base, rutas)
+    if (fallidos) return responder({ error: `No se pudieron borrar ${fallidos} archivos.` }, 502)
+    return responder({ ok: true, borrados: rutas.length })
   }
 
   return responder({ error: 'Acción desconocida.' }, 400)
