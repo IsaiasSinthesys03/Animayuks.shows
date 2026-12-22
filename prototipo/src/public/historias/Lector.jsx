@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Headphones, Maximize, RotateCcw, Share2, Volume2, VolumeX, X } from 'lucide-react'
-import { CUENTOS, EDADES, PERSONAJES } from './datos'
+import { EDADES, PERSONAJES } from './datos'
 import Escena from './Escena'
 import Portada from './Portada'
 
@@ -70,11 +70,29 @@ function Pagina({ pagina, cuento, leyendo, alPasar, onRepetir, onOtro, otro }) {
   if (tipo === 'guarda') {
     return (
       <div className="guarda" style={estilo}>
-        <img src={PERSONAJES[cuento.personaje].imagen} alt="" className="mx-auto w-[34cqw] drop-shadow-xl" draggable="false" />
+        {PERSONAJES[cuento.personaje] && <img src={PERSONAJES[cuento.personaje].imagen} alt="" className="mx-auto w-[34cqw] drop-shadow-xl" draggable="false" />}
         <p className="font-bungee text-[7cqw] leading-tight text-white">{cuento.titulo}</p>
         <p className="text-[4.4cqw] font-bold opacity-80">Un cuento de Animayuks sobre la {cuento.valor.toLowerCase()}</p>
         <p className="mt-[4cqh] text-[4cqw] font-bold opacity-70">Este libro pertenece a:</p>
         <p className="mx-auto w-[70%] border-b-2 border-dashed border-white/40 pb-[3cqh]" />
+      </div>
+    )
+  }
+  if (tipo === 'pagina' && pagina.imagen) {
+    // Página real: la ilustración del PDF ya trae el texto; el texto va oculto para lectores de pantalla
+    return (
+      <div className={`pagina-pdf ${leyendo ? 'leyendo' : ''}`}>
+        <img
+          src={pagina.imagen}
+          srcSet={pagina.imagenChica ? `${pagina.imagenChica} 800w, ${pagina.imagen} 1600w` : undefined}
+          sizes="(min-width: 900px) 45vw, 92vw"
+          alt=""
+          className="size-full object-contain"
+          draggable="false"
+          decoding="async"
+        />
+        {pagina.texto && <p className="sr-only">{pagina.texto}</p>}
+        {alPasar && <span className="esquina" aria-hidden />}
       </div>
     )
   }
@@ -115,7 +133,7 @@ function Pagina({ pagina, cuento, leyendo, alPasar, onRepetir, onOtro, otro }) {
   if (tipo === 'vineta') {
     return (
       <div className="fin" style={{ background: '#fffaf0' }}>
-        <img src={PERSONAJES[cuento.personaje].imagen} alt="" className="w-[40cqw] opacity-90" draggable="false" />
+        <img src={(PERSONAJES[cuento.personaje] ?? PERSONAJES.lolita).imagen} alt="" className="w-[40cqw] opacity-90" draggable="false" />
         {[0, 1, 2].map((i) => <span key={i} className="zzz text-[6cqw]" style={{ left: `${56 + i * 6}%`, top: '30%', '--d': `${i * 0.9}s` }} aria-hidden>z</span>)}
       </div>
     )
@@ -123,7 +141,7 @@ function Pagina({ pagina, cuento, leyendo, alPasar, onRepetir, onOtro, otro }) {
   return <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,#fffaf0_0_28px,#f3ead6_28px_29px)]" />
 }
 
-export default function Lector({ cuento, origen, narrarAlAbrir, onCerrar, onProgreso, onAbrirOtro }) {
+export default function Lector({ cuento, cuentos = [], origen, narrarAlAbrir, onCerrar, onProgreso, onAbrirOtro, onTerminar }) {
   const { doble, pw, ph } = useTamano()
   const [hoja, setHoja] = useState(0)
   const [enVuelo, setEnVuelo] = useState(null)
@@ -160,7 +178,7 @@ export default function Lector({ cuento, origen, narrarAlAbrir, onCerrar, onProg
   }, [doble])
 
   const visibles = doble ? [paginas[2 * hoja - 1], paginas[2 * hoja]].filter(Boolean) : [paginas[hoja]]
-  const otro = CUENTOS[(CUENTOS.findIndex((c) => c.slug === cuento.slug) + 1) % CUENTOS.length]
+  const otro = cuentos.length > 1 ? cuentos[(cuentos.findIndex((c) => c.slug === cuento.slug) + 1) % cuentos.length] : null
 
   const ir = useCallback((nueva) => {
     const destino = Math.max(0, Math.min(ultima, nueva))
@@ -177,7 +195,7 @@ export default function Lector({ cuento, origen, narrarAlAbrir, onCerrar, onProg
   useEffect(() => {
     const leidas = visibles.filter((p) => p?.tipo === 'pagina').map((p) => p.n)
     const fin = visibles.some((p) => p?.tipo === 'fin' || p?.tipo === 'contra' || p?.tipo === 'vineta')
-    if (fin) onProgreso(100)
+    if (fin) { onProgreso(100); onTerminar?.() }
     else if (leidas.length) onProgreso(Math.round((Math.max(...leidas) / cuento.paginas.length) * 100))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hoja, doble])
@@ -227,13 +245,15 @@ export default function Lector({ cuento, origen, narrarAlAbrir, onCerrar, onProg
     return () => window.removeEventListener('keydown', teclas)
   }, [siguiente, anterior, cerrar])
 
-  // Narración de muestra con la voz del navegador (después: el audio que grabe el admin)
-  const textoVisible = visibles.filter((p) => p?.tipo === 'pagina').map((p) => p.texto).join(' ')
+  // Narración: el audio que grabó el admin para cada página; si no hay, la voz del navegador lee el texto.
+  // En doble página se narran las dos páginas visibles, una tras otra, y luego se pasa la hoja.
+  const paginasVisibles = visibles.filter((p) => p?.tipo === 'pagina')
   useEffect(() => {
     const voz = window.speechSynthesis
-    if (!narrando || !voz) return undefined
-    voz.cancel()
-    if (!textoVisible) {
+    if (!narrando) return undefined
+    voz?.cancel()
+    const cola = paginasVisibles.filter((p) => p.audio || (p.texto && voz))
+    if (!cola.length) {
       if (hoja < ultima && visibles.every((p) => p?.tipo !== 'fin')) {
         const t = setTimeout(siguiente, 1200)
         return () => clearTimeout(t)
@@ -241,21 +261,39 @@ export default function Lector({ cuento, origen, narrarAlAbrir, onCerrar, onProg
       setNarrando(false)
       return undefined
     }
-    const u = new SpeechSynthesisUtterance(textoVisible)
-    u.lang = 'es-MX'
-    u.rate = 0.9
-    u.pitch = 1.1
-    const es = voz.getVoices().find((v) => v.lang === 'es-MX') ?? voz.getVoices().find((v) => v.lang.startsWith('es'))
-    if (es) u.voice = es
     let vivo = true
-    u.onend = () => { if (vivo) setTimeout(() => vivo && siguiente(), 700) }
-    const t = setTimeout(() => voz.speak(u), enVuelo !== null ? VUELO_MS : 150)
-    return () => { vivo = false; clearTimeout(t); voz.cancel() }
+    let audio = null
+    const reproducir = (k) => {
+      if (!vivo) return
+      if (k >= cola.length) { setTimeout(() => vivo && siguiente(), 700); return }
+      const p = cola[k]
+      const despues = () => vivo && setTimeout(() => reproducir(k + 1), 350)
+      if (p.audio) {
+        audio = new Audio(p.audio)
+        audio.onended = despues
+        audio.onerror = () => { audio = null; if (p.texto && voz) hablar(p.texto, despues); else despues() }
+        audio.play().catch(() => vivo && setNarrando(false)) // el navegador bloqueó el audio sin un toque
+      } else hablar(p.texto, despues)
+    }
+    const hablar = (texto, despues) => {
+      const u = new SpeechSynthesisUtterance(texto)
+      u.lang = 'es-MX'
+      u.rate = 0.9
+      u.pitch = 1.1
+      const es = voz.getVoices().find((v) => v.lang === 'es-MX') ?? voz.getVoices().find((v) => v.lang.startsWith('es'))
+      if (es) u.voice = es
+      u.onend = despues
+      voz.speak(u)
+    }
+    const t = setTimeout(() => reproducir(0), enVuelo !== null ? VUELO_MS : 150)
+    return () => { vivo = false; clearTimeout(t); voz?.cancel(); if (audio) { audio.onended = null; audio.onerror = null; audio.pause() } }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [narrando, hoja])
 
+  const puedeNarrar = 'speechSynthesis' in window || cuento.paginas.some((p) => p.audio)
+
   useEffect(() => {
-    if (narrarAlAbrir && 'speechSynthesis' in window) setNarrando(true)
+    if (narrarAlAbrir && puedeNarrar) setNarrando(true)
   }, [narrarAlAbrir])
 
   const pantallaCompleta = () => {
@@ -293,7 +331,7 @@ export default function Lector({ cuento, origen, narrarAlAbrir, onCerrar, onProg
         <button ref={cerrarRef} type="button" onClick={cerrar} className="lector-boton" aria-label="Cerrar el cuento"><X className="size-5" /></button>
         <p className="min-w-0 flex-1 truncate text-center font-bungee text-sm text-white sm:text-lg">{cuento.titulo}</p>
         <div className="flex gap-2">
-          {'speechSynthesis' in window && (
+          {puedeNarrar && (
             <button type="button" onClick={() => setNarrando((n) => !n)} className="lector-boton !w-auto gap-2 px-3 sm:px-4" aria-pressed={narrando} aria-label={narrando ? 'Detener narración' : 'Escuchar el cuento'}>
               <span className="flex items-center gap-2">
                 {narrando ? <span className="ondas flex h-4 items-center" aria-hidden><span /><span style={{ animationDelay: '0.15s' }} /><span style={{ animationDelay: '0.3s' }} /></span> : <Headphones className="size-5" aria-hidden />}

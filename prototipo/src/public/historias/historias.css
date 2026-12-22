@@ -625,6 +625,11 @@
   color: #a59bc9;
 }
 .leyendo .pagina-texto { color: #4c1d95; }
+/* Página real subida en PDF: la ilustración completa sobre papel */
+.pagina-pdf { position: absolute; inset: 0; display: grid; place-items: center; background: #fffaf0; }
+.pagina-pdf img { pointer-events: none; }
+.pagina-pdf.leyendo::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px rgb(167 139 250 / 0.55); pointer-events: none; animation: brillo-lectura 2.4s ease-in-out infinite; }
+@keyframes brillo-lectura { 50% { box-shadow: inset 0 0 0 3px rgb(167 139 250 / 0.15); } }
 
 .guarda {
   position: absolute;

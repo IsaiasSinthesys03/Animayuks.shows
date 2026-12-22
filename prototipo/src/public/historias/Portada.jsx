@@ -4,6 +4,13 @@ import { PERSONAJES } from './datos'
  *  para la tarjeta del estante que para la tapa del libro abierto. */
 export default function Portada({ cuento }) {
   const p = PERSONAJES[cuento.personaje]
+  if (cuento.portada) {
+    return (
+      <div className="portada" style={{ '--de': cuento.colores.de, '--a': cuento.colores.a, '--acento': cuento.colores.acento }}>
+        <img src={cuento.portada} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" draggable="false" />
+      </div>
+    )
+  }
   const { de, a, acento } = cuento.colores
   return (
     <div className="portada" style={{ '--de': de, '--a': a, '--acento': acento }}>

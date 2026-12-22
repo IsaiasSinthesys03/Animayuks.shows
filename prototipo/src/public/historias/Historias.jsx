@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BookOpen, Clock, Headphones, Heart, MoonStar, Sparkles } from 'lucide-react'
-import { CUENTOS, EDADES, PERSONAJES, VALORES, cuentoDeLaNoche } from './datos'
+import { EDADES, PERSONAJES } from './datos'
+import { cuentoDeLaNoche, registrarLectura, useCuentos } from './apiHistorias'
 import Portada from './Portada'
 import Lector from './Lector'
 import './historias.css'
@@ -217,11 +218,15 @@ export default function Historias() {
   const [edad, setEdad] = useState('todas')
   const [favoritos, setFavoritos] = useGuardado('historias-favoritos', [])
   const [progreso, setProgreso] = useGuardado('historias-progreso', {})
-  const destacado = useMemo(cuentoDeLaNoche, [])
-  const abierto = CUENTOS.find((c) => c.slug === slug)
+  const { cuentos } = useCuentos()
+  const lista = cuentos ?? []
+  const destacado = useMemo(() => (lista.length ? cuentoDeLaNoche(lista) : null), [cuentos]) // eslint-disable-line react-hooks/exhaustive-deps
+  const valores = useMemo(() => ['Todos', ...new Set(lista.map((c) => c.valor))], [cuentos]) // eslint-disable-line react-hooks/exhaustive-deps
+  const abierto = lista.find((c) => c.slug === slug)
+  useEffect(() => { if (abierto) registrarLectura(abierto, 'abrir') }, [abierto])
 
   useParallax(raiz)
-  useRevelar(`${valor}${edad}`)
+  useRevelar(`${valor}${edad}${lista.length}`)
 
   useEffect(() => {
     const antes = document.documentElement.style.backgroundColor
@@ -230,8 +235,8 @@ export default function Historias() {
     return () => { document.documentElement.style.backgroundColor = antes }
   }, [])
 
-  const filtrados = CUENTOS.filter((c) => (valor === 'Todos' || c.valor === valor) && (edad === 'todas' || c.edad === edad))
-  const enCurso = CUENTOS.filter((c) => progreso[c.slug] > 0 && progreso[c.slug] < 100)
+  const filtrados = lista.filter((c) => (valor === 'Todos' || c.valor === valor) && (edad === 'todas' || c.edad === edad))
+  const enCurso = lista.filter((c) => progreso[c.slug] > 0 && progreso[c.slug] < 100)
 
   const abrir = (cuento, el, narrar = false) => {
     const r = el?.getBoundingClientRect()
@@ -244,9 +249,14 @@ export default function Historias() {
     <div ref={raiz} className="noche">
       <a href="#estante" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-amber-300 focus:px-4 focus:py-2 focus:font-bold focus:text-indigo-950">Ir a los cuentos</a>
       <Cabecera />
-      <Cielo onLeer={() => abrir(destacado, document.querySelector('#destacado .libro3d-tapa'))} />
+      <Cielo onLeer={() => destacado && abrir(destacado, document.querySelector('#destacado .libro3d-tapa'))} />
 
       <main className="contenido-noche pb-24">
+        {!destacado ? (
+          <div className="grid min-h-[40vh] place-items-center" role="status">
+            <p className="flex items-center gap-3 font-bold text-indigo-200/80"><MoonStar className="size-6 animate-pulse text-amber-300" aria-hidden /> Buscando cuentos…</p>
+          </div>
+        ) : (<>
         {/* Cuento de esta noche */}
         <section id="destacado" aria-labelledby="t-destacado" className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-6 sm:px-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
           <div className="revela relative mx-auto w-[70%] max-w-[340px] md:w-full">
@@ -310,7 +320,7 @@ export default function Historias() {
 
           <div className="revela mt-7 space-y-3" style={{ '--d': '0.1s' }}>
             <div role="group" aria-label="Filtrar por lo que enseña" className="flex flex-wrap gap-2">
-              {VALORES.map((v) => (
+              {valores.map((v) => (
                 <button key={v} type="button" className="chip" aria-pressed={valor === v} onClick={() => setValor(v)}>{v}</button>
               ))}
             </div>
@@ -356,6 +366,7 @@ export default function Historias() {
         <div className="mx-auto mt-24 max-w-6xl px-5 sm:px-8">
           <Anuncio className="revela mx-auto h-[250px] w-full max-w-[300px] md:h-[100px] md:max-w-[728px]" />
         </div>
+        </>)}
       </main>
 
       <footer className="relative border-t border-violet-300/10 bg-[#050818] px-5 py-12 text-center text-sm font-semibold text-indigo-200/70">
@@ -372,6 +383,8 @@ export default function Historias() {
         <Lector
           key={abierto.slug}
           cuento={abierto}
+          cuentos={lista}
+          onTerminar={() => registrarLectura(abierto, 'terminar')}
           origen={location.state?.origen}
           narrarAlAbrir={location.state?.narrar}
           onCerrar={cerrar}
