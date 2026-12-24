@@ -625,6 +625,32 @@
   color: #a59bc9;
 }
 .leyendo .pagina-texto { color: #4c1d95; }
+/* Cuento animado: marco 16:9 que cabe completo en el espacio libre */
+.animado-zona { position: relative; display: flex; flex: 1; min-height: 0; align-items: center; justify-content: center; gap: 24px; padding: 12px 16px 0; }
+.animado-caja { flex: 1; min-width: 0; height: 100%; display: grid; place-items: center; container-type: size; }
+.animado-pantalla { position: relative; width: min(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9; overflow: hidden; border-radius: 18px; background: #05071a; box-shadow: 0 30px 80px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(196 181 253 / 0.2); }
+.animado-pantalla iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.animado-aviso { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #070b24; color: #e0e7ff; font-weight: 700; text-align: center; }
+.animado-boton { display: inline-flex; min-height: 44px; align-items: center; gap: 0.5rem; border-radius: 999px; padding: 0 1rem; font-size: 0.875rem; font-weight: 800; }
+.animado-girar { position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #070b24; text-align: center; }
+.animado-girar-icono { animation: girar-celular 2.4s ease-in-out infinite; }
+@keyframes girar-celular { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (max-width: 640px) { .animado-girar { display: flex; } }
+/* Celular acostado: el cuento usa todo el alto y los botones van a los lados */
+@media (orientation: landscape) and (max-height: 500px) {
+  .animado-zona { padding: 6px 64px; }
+  .animado-barra, .animado-controles { position: absolute; inset: 0; z-index: 2; display: block !important; padding: 0 !important; pointer-events: none; }
+  .animado-barra > p, .animado-avance { display: none; }
+  .animado-barra button, .animado-controles :is(button, a) { pointer-events: auto; }
+  .animado-barra > button { position: absolute; top: 8px; left: 8px; }
+  .animado-barra > div { position: absolute; top: 8px; right: 8px; flex-direction: column; }
+  .animado-barra .lector-boton { width: 48px !important; padding: 0 !important; }
+  .animado-barra .lector-boton span span { display: none !important; }
+  .animado-controles > button { position: absolute; bottom: 8px; }
+  .animado-controles > button:first-child { left: 8px; }
+  .animado-controles > button:not(:first-child) { right: 8px; }
+  .animado-final { position: absolute; inset: auto 64px 14px; }
+}
 /* Página real subida en PDF: la ilustración completa sobre papel */
 .pagina-pdf { position: absolute; inset: 0; display: grid; place-items: center; background: #fffaf0; }
 .pagina-pdf img { pointer-events: none; }

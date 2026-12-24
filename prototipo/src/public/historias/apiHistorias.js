@@ -6,7 +6,7 @@ import { CUENTOS } from './datos'
 
 export const MIN_REALES = 3
 
-const SELECT = 'id, slug, titulo, resumen, personaje, edad, valor, minutos, colores, portada_url, nuevo_hasta, destacado, orden, proporcion, historia_paginas(numero, imagen_url, imagen_chica_url, ancho, alto, texto, audio_url, audio_segundos)'
+const SELECT = 'id, slug, titulo, resumen, personaje, edad, valor, minutos, colores, portada_url, nuevo_hasta, destacado, orden, proporcion, tipo, paquete_url, escenas, historia_paginas(numero, imagen_url, imagen_chica_url, ancho, alto, texto, audio_url, audio_segundos)'
 
 const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' })
 
@@ -27,6 +27,9 @@ export function aCuento(h) {
     portada: h.portada_url,
     destacado: h.destacado,
     nuevo: !!h.nuevo_hasta && h.nuevo_hasta >= hoy(),
+    // Cuento animado: paquete HTML que se abre en un marco aislado
+    paquete: h.tipo === 'animada' ? h.paquete_url : null,
+    escenas: h.escenas ?? [],
     paginas: paginas.map((p) => ({
       imagen: p.imagen_url,
       imagenChica: p.imagen_chica_url,
@@ -41,7 +44,7 @@ export function aCuento(h) {
 async function obtenerCuentos() {
   const { data, error } = await supabase.from('historias').select(SELECT).order('orden').order('creado_en', { ascending: false })
   if (error) throw error
-  return data.map(aCuento).filter((c) => c.paginas.length)
+  return data.map(aCuento).filter((c) => c.paquete || c.paginas.length)
 }
 
 /** Estante: reales primero; ejemplos solo mientras haya pocos reales o si la base falla */

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { BookOpen, Clock, Headphones, Heart, MoonStar, Sparkles } from 'lucide-react'
+import { BookOpen, Clapperboard, Clock, Headphones, Heart, MoonStar, Sparkles } from 'lucide-react'
 import { EDADES, PERSONAJES } from './datos'
 import { cuentoDeLaNoche, registrarLectura, useCuentos } from './apiHistorias'
 import Portada from './Portada'
 import Lector from './Lector'
+import LectorAnimado from './LectorAnimado'
 import './historias.css'
 
 const reducirMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -201,6 +202,7 @@ function Meta({ cuento, className = '' }) {
       <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden /> {cuento.minutos} min</span>
       <span aria-hidden className="text-indigo-400">•</span>
       <span style={{ color: cuento.colores.acento }}>{cuento.valor}</span>
+      {cuento.paquete && <span className="inline-flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-xs text-indigo-950"><Clapperboard className="size-3" aria-hidden /> Animado</span>}
     </p>
   )
 }
@@ -208,6 +210,8 @@ function Meta({ cuento, className = '' }) {
 function Anuncio({ className = '', texto = 'Espacio publicitario' }) {
   return <aside aria-label="Publicidad" className={`anuncio ${className}`}><span>{texto}</span></aside>
 }
+
+const LectorDelCuento = (props) => (props.cuento.paquete ? <LectorAnimado {...props} /> : <Lector {...props} />)
 
 export default function Historias() {
   const raiz = useRef(null)
@@ -380,7 +384,7 @@ export default function Historias() {
       </footer>
 
       {abierto && (
-        <Lector
+        <LectorDelCuento
           key={abierto.slug}
           cuento={abierto}
           cuentos={lista}

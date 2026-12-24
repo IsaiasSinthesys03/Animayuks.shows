@@ -14,6 +14,10 @@
 //     { "accion": "borrar-lote", "historia_id": "uuid", "urls": ["https://media.../historias/uuid/p/x.webp"] }
 //                                                                          -> { ok: true, borrados: n }
 //     { "accion": "borrar-historia", "historia_id": "uuid" }               -> { ok: true, borrados: n }
+//   Cuentos animados (paquete .zip ya descomprimido por el panel):
+//     { "accion": "subir-paquete", "historia_id": "uuid", "version": "uuid",
+//       "archivos": [{ "ruta": "js/historia.js", "tamano": 123 }, ...] }   -> { archivos: [{ url_subida, url_publica, cabeceras }] }
+//     { "accion": "limpiar-paquetes", "historia_id": "uuid" }              -> { ok: true, borrados: n }  (deja la versión en uso)
 //
 // El navegador debe enviar en el PUT exactamente las "cabeceras" que devuelve la firma.
 
@@ -67,6 +71,14 @@ export const CONTEXTOS: Record<string, Contexto> = {
   },
 }
 
+// Archivos que puede traer un cuento animado. El tipo lo decide el servidor, no el navegador.
+export const TIPOS_PAQUETE: Record<string, string> = {
+  html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8',
+  json: 'application/json; charset=utf-8', txt: 'text/plain; charset=utf-8',
+  webp: 'image/webp', avif: 'image/avif', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml',
+  mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', woff2: 'font/woff2',
+}
+
 export const esUuid = (v: unknown): v is string => typeof v === 'string' && UUID.test(v)
 
 /** Valida un archivo y decide su ruta. Devuelve { ruta, tipo, cache } o { error } */
@@ -79,6 +91,21 @@ export function planearArchivo(contexto: string, tipo: unknown, tamano: unknown,
   const extension = c.tipos[t]
   if (!extension || !Number.isInteger(n) || n <= 0 || n > c.maximo) return { error: c.error }
   return { ruta: `${c.carpeta(historia ?? '')}/${c.prefijo ?? ''}${id}.${extension}`, tipo: t, tamano: n, cache: c.cache }
+}
+
+/** Valida un archivo de un cuento animado y decide su ruta dentro de la versión */
+export function planearPaquete(rutaRelativa: unknown, tamano: unknown, historia: string, version: unknown) {
+  if (!esUuid(historia) || !esUuid(version)) return { error: 'Falta el cuento al que pertenece el archivo.' }
+  const ruta = String(rutaRelativa ?? '')
+  const n = Number(tamano)
+  const extension = ruta.match(/\.([a-z0-9]+)$/)?.[1] ?? ''
+  const tipo = Object.hasOwn(TIPOS_PAQUETE, extension) ? TIPOS_PAQUETE[extension] : null
+  // Sin "..", sin carpetas ocultas, en minúsculas y sin espacios
+  if (!tipo || ruta.length > 160 || !/^([a-z0-9_][a-z0-9._-]*\/)*[a-z0-9_][a-z0-9._-]*$/.test(ruta) || ruta.includes('..')) {
+    return { error: `El archivo "${ruta.slice(0, 80)}" no se permite en un cuento animado.` }
+  }
+  if (!Number.isInteger(n) || n <= 0 || n > 15 * MB) return { error: `"${ruta}" está vacío o pesa más de 15 MB.` }
+  return { ruta: `historias/${historia}/v/${version}/${ruta}`, tipo, tamano: n, cache: CACHE_PARA_SIEMPRE }
 }
 
 /** Convierte una URL pública en la ruta dentro del bucket, solo si es de banners o del cuento indicado */
@@ -101,7 +128,10 @@ export function llavesDeListado(xml: string): { llaves: string[]; siguiente: str
 }
 // ── FIN REGLAS ───────────────────────────────────────────────────────────────
 
-const ORIGENES = ['https://animayuks.com', 'https://www.animayuks.com', 'http://localhost:5173', 'http://localhost:5174']
+const ORIGENES = [
+  'https://animayuks.com', 'https://www.animayuks.com', 'https://admin-animayuks.onrender.com',
+  'http://localhost:5173', 'http://localhost:5174',
+]
 const VIGENCIA_SEGUNDOS = 600
 
 const cabeceras = (origen: string | null) => ({
@@ -162,7 +192,9 @@ Deno.serve(async (req) => {
   }
 
   const r2 = new AwsClient({ accessKeyId: llave, secretAccessKey: secreto, service: 's3', region: 'auto' })
-  const base = `https://${cuenta}.r2.cloudflarestorage.com/${bucket}`
+  // R2_ENDPOINT solo se usa en el entorno local de pruebas
+  const servidor = Deno.env.get('R2_ENDPOINT')?.replace(/\/+$/, '') || `https://${cuenta}.r2.cloudflarestorage.com`
+  const base = `${servidor}/${bucket}`
 
   // Firma un PUT para una ruta: el permiso solo sirve para ese archivo, tipo, tamaño y caché
   const firmar = async (plan: { ruta: string; tipo: string; tamano: number; cache?: string }) => {
@@ -229,21 +261,59 @@ Deno.serve(async (req) => {
     return responder({ ok: true, borrados: rutas.length })
   }
 
-  if (cuerpo.accion === 'borrar-historia') {
-    // Se llama después de borrar el cuento de la base: borra toda su carpeta
+  if (cuerpo.accion === 'subir-paquete') {
+    const archivos = Array.isArray(cuerpo.archivos) ? cuerpo.archivos : []
+    if (archivos.length < 1 || archivos.length > MAX_LOTE) {
+      return responder({ error: `Se pueden subir de 1 a ${MAX_LOTE} archivos por vez.` }, 400)
+    }
+    const { data: cuento, error: errorCuento } = await supabase.from('historias').select('tipo').eq('id', historia).maybeSingle()
+    if (errorCuento) return responder({ error: 'No se pudo revisar el cuento.' }, 502)
+    if (cuento?.tipo !== 'animada') return responder({ error: 'Ese cuento animado no existe.' }, 404)
+    const planes = []
+    for (const a of archivos as Record<string, unknown>[]) {
+      const plan = planearPaquete(a?.ruta, a?.tamano, historia, cuerpo.version)
+      if ('error' in plan) return responder({ error: plan.error }, 400)
+      planes.push(plan)
+    }
+    return responder({ archivos: await Promise.all(planes.map(firmar)) })
+  }
+
+  // Todas las rutas guardadas bajo una carpeta (null si R2 falla)
+  const listar = async (prefijo: string): Promise<string[] | null> => {
     const rutas: string[] = []
     let token: string | null = null
     do {
       const url = new URL(base)
       url.searchParams.set('list-type', '2')
-      url.searchParams.set('prefix', `historias/${historia}/`)
+      url.searchParams.set('prefix', prefijo)
       if (token) url.searchParams.set('continuation-token', token)
       const r = await r2.fetch(url.toString())
-      if (!r.ok) return responder({ error: 'No se pudo revisar la carpeta del cuento.' }, 502)
+      if (!r.ok) return null
       const { llaves, siguiente } = llavesDeListado(await r.text())
-      rutas.push(...llaves.filter((k) => k.startsWith(`historias/${historia}/`)))
+      rutas.push(...llaves.filter((k) => k.startsWith(prefijo)))
       token = siguiente
     } while (token && rutas.length < 5000)
+    return rutas
+  }
+
+  if (cuerpo.accion === 'limpiar-paquetes' || cuerpo.accion === 'borrar-historia') {
+    let carpeta = `historias/${historia}/`
+    let conservar: string | null = null
+    const { data: cuento, error: errorCuento } = await supabase.from('historias').select('paquete_url').eq('id', historia).maybeSingle()
+    if (errorCuento) return responder({ error: 'No se pudo revisar el cuento.' }, 502)
+    if (cuerpo.accion === 'borrar-historia') {
+      // Se llama después de borrar el cuento de la base: borra toda su carpeta
+      if (cuento) return responder({ error: 'Primero hay que borrar el cuento.' }, 409)
+    } else {
+      // La versión en uso se lee de la base, no del navegador
+      const version = String(cuento?.paquete_url ?? '').match(/\/v\/([0-9a-f-]{36})\/index\.html$/)?.[1]
+      if (!version) return responder({ ok: true, borrados: 0 })
+      carpeta += 'v/'
+      conservar = `${carpeta}${version}/`
+    }
+    const encontradas = await listar(carpeta)
+    if (!encontradas) return responder({ error: 'No se pudo revisar la carpeta del cuento.' }, 502)
+    const rutas = encontradas.filter((r) => !conservar || !r.startsWith(conservar))
     const fallidos = await borrarRutas(r2, base, rutas)
     if (fallidos) return responder({ error: `No se pudieron borrar ${fallidos} archivos.` }, 502)
     return responder({ ok: true, borrados: rutas.length })
