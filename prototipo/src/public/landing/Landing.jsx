@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Play } from 'lucide-react'
 import { useBannersLanding, useContenidoLanding, useVideosLanding } from '../../lib/consultas'
 import { Cargando, ErrorCarga } from '../../components/ui'
@@ -8,12 +7,6 @@ import CarruselBanners from './CarruselBanners'
 const claseBoton3D = 'inline-flex items-center justify-center gap-2 rounded-2xl border-[2.5px] border-[#3a2212] bg-selva-600 px-6 py-3.5 font-bungee text-xs tracking-wide text-white uppercase shadow-[0_4px_0_#3a2212,0_6px_10px_rgba(0,0,0,0.4)] transition-all hover:-translate-y-0.5 hover:bg-selva-700 active:translate-y-[3px] active:shadow-[0_1px_0_#3a2212]'
 
 const FONDO_MADERA = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='black' stroke-width='1.5' stroke-opacity='0.16'%3E%3Cpath d='M10 0 C 15 30, 5 70, 10 110 C 15 130, 25 145, 20 160'/%3E%3Cpath d='M30 0 C 25 40, 35 80, 25 120 C 20 140, 30 150, 35 160'/%3E%3Cpath d='M70 0 C 65 30, 55 50, 55 70 C 55 90, 65 110, 70 160'/%3E%3Cpath d='M90 0 C 95 30, 105 50, 105 70 C 105 90, 95 110, 90 160'/%3E%3Cellipse cx='80' cy='70' rx='10' ry='18' stroke-width='1'/%3E%3Cellipse cx='80' cy='70' rx='18' ry='30' stroke-width='1.2'/%3E%3Cellipse cx='80' cy='70' rx='28' ry='45' stroke-width='1.5'/%3E%3Cpath d='M130 0 C 125 45, 140 85, 135 125 C 130 140, 135 150, 130 160'/%3E%3Cpath d='M150 0 C 155 35, 145 75, 150 115 C 155 135, 145 150, 150 160'/%3E%3C/g%3E%3C/svg%3E")`
-
-const PERSONAJES = [
-  { clave: 'fango', nombre: 'Fango', detalle: 'Fango, flamenco de 13 años. Elemento fuego, habilidad plumas de luz. Nació en Celestún, Yucatán; fue abandonado y rescatado por la mamá de Lolita. Creció con las tortugas y no sabe volar.' },
-  { clave: 'lolita', nombre: 'Lolita', detalle: 'Lolita, tortuga marina de 13 años. Elemento agua, habilidad burbujas impenetrables. Nació en Quintana Roo; su madre migró con ella a Celestún para protegerla.' },
-  { clave: 'mila', nombre: 'Mila', detalle: 'Mila, jaguar de 13 años. Elemento aire, habilidad velocidad extrema. Cachorra mayor de una familia de felinos; siempre busca ser la mejor.' },
-]
 
 const Cuerda = ({ lado }) => (
   <span aria-hidden className={`absolute -top-14 ${lado} z-0 h-[4.5rem] w-2 rounded-full border border-[#251206] bg-[repeating-linear-gradient(-35deg,#d4ad82_0_4px,#8c6239_4px_8px)]`} />
@@ -60,26 +53,12 @@ function Portada({ contenido }) {
   )
 }
 
-function TarjetaGiratoria({ personaje, oculta = false }) {
-  const [girada, setGirada] = useState(false)
-  const puedeHover = () => window.matchMedia('(hover: hover)').matches
+/** Recorrido "Quiénes somos": página estática (public/quienes-somos) que corre en su propio marco */
+function QuienesSomos() {
   return (
-    <button
-      type="button"
-      tabIndex={oculta ? -1 : 0}
-      aria-hidden={oculta || undefined}
-      aria-pressed={girada}
-      aria-label={`${personaje.nombre}. ${personaje.detalle}`}
-      onClick={() => setGirada(!girada)}
-      onMouseEnter={() => puedeHover() && setGirada(true)}
-      onMouseLeave={() => puedeHover() && setGirada(false)}
-      className="relative block aspect-[621/801] w-full cursor-pointer [perspective:1000px]"
-    >
-      <span className={`absolute inset-0 block size-full rounded-3xl shadow-xl transition-transform duration-700 [transform-style:preserve-3d] ${girada ? '[transform:rotateY(180deg)]' : ''}`}>
-        <img src={`/landing/${personaje.clave}-frente.webp`} alt="" loading="lazy" className="absolute inset-0 size-full rounded-3xl [backface-visibility:hidden]" />
-        <img src={`/landing/${personaje.clave}-atras.webp`} alt="" loading="lazy" className="absolute inset-0 size-full rounded-3xl [backface-visibility:hidden] [transform:rotateY(180deg)]" />
-      </span>
-    </button>
+    <div className="h-[min(640px,calc(100dvh-96px))] min-h-[520px] overflow-hidden rounded-[22px_30px_24px_28px] border-4 border-[#251206] bg-[#123a21] shadow-[0_7px_0_#251206,0_18px_30px_rgba(0,0,0,0.5)] sm:h-[min(760px,calc(100dvh-96px))]">
+      <iframe src="/quienes-somos/index.html" title="Quiénes somos: recorrido por la historia de Animayuks" loading="lazy" allow="autoplay" className="block size-full border-0" />
+    </div>
   )
 }
 
@@ -152,19 +131,14 @@ function Personajes({ contenido, videos }) {
   return (
     <section className="relative overflow-hidden bg-[#3a2212] pt-16 pb-4 sm:pt-24">
       <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: FONDO_MADERA }} />
-      <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-12">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-8 sm:px-6">
         <div className="mb-10 text-center sm:mb-16">
           <h2 className="font-bungee text-3xl leading-tight text-white md:text-4xl">
             {contenido.personajes_titulo} <span className="text-maiz">{contenido.personajes_resaltado}</span>
           </h2>
           {contenido.personajes_subtitulo && <p className="mt-2 font-bold text-white">{contenido.personajes_subtitulo}</p>}
         </div>
-        <div className="-mx-6 overflow-hidden px-6 pb-8 md:mx-0 md:overflow-visible md:px-0">
-          <div className="personajes-mov flex w-max gap-6 md:grid md:w-auto md:grid-cols-3 md:gap-8">
-            {PERSONAJES.map((p) => <div key={p.clave} className="w-[260px] shrink-0 drop-shadow-2xl sm:w-[300px] md:w-auto"><TarjetaGiratoria personaje={p} /></div>)}
-            {PERSONAJES.map((p) => <div key={`copia-${p.clave}`} className="w-[260px] shrink-0 drop-shadow-2xl sm:w-[300px] md:hidden"><TarjetaGiratoria personaje={p} oculta /></div>)}
-          </div>
-        </div>
+        <QuienesSomos />
       </div>
       <Experiencia contenido={contenido} videos={videos} />
     </section>
