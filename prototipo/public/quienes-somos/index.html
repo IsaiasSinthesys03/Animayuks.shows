@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Quiénes somos</title>
+<script>if (/\/quienes-somos$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search);
+// Dentro del inicio (marco): sin menú propio y con los enlaces abriendo en la página completa
+if (self !== top) document.documentElement.className = 'marco';</script>
+<meta name="description" content="Conoce Animayuks: personajes, música, historias y shows inspirados en la fauna de Yucatán, desde Mérida.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:Bungee;src:url(/fonts/Bungee-Regular.ttf);font-display:swap}@font-face{font-family:Quicksand;src:url(/fonts/Quicksand-Variable.ttf);font-weight:300 700;font-display:swap}</style>
+<style>
+/* Colores, letras y veta de madera tomados de animayuks.com */
+:root{color-scheme:light;--tinta:#f6e7cb;--papel:#f6e7cb;--suave:#fff4cc;--madera:#3a2212;--borde:#251206;--maiz:#e9b83f;--selva:#287a45;
+ --veta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='black' stroke-width='1.5' stroke-opacity='0.16'%3E%3Cpath d='M10 0 C 15 30, 5 70, 10 110 C 15 130, 25 145, 20 160'/%3E%3Cpath d='M30 0 C 25 40, 35 80, 25 120 C 20 140, 30 150, 35 160'/%3E%3Cpath d='M70 0 C 65 30, 55 50, 55 70 C 55 90, 65 110, 70 160'/%3E%3Cpath d='M90 0 C 95 30, 105 50, 105 70 C 105 90, 95 110, 90 160'/%3E%3Cellipse cx='80' cy='70' rx='10' ry='18' stroke-width='1'/%3E%3Cellipse cx='80' cy='70' rx='18' ry='30' stroke-width='1.2'/%3E%3Cellipse cx='80' cy='70' rx='28' ry='45' stroke-width='1.5'/%3E%3Cpath d='M130 0 C 125 45, 140 85, 135 125 C 130 140, 135 150, 130 160'/%3E%3Cpath d='M150 0 C 155 35, 145 75, 150 115 C 155 135, 145 150, 150 160'/%3E%3C/g%3E%3C/svg%3E");
+ --clavo:radial-gradient(circle 7px at 50% 50%,#fff4cc,#e9b83f 45%,#7a4a00 80%,#150800 84% 97%,#0000)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#123a21;color:var(--tinta);font:500 17px/1.5 Quicksand,"Trebuchet MS",sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Bungee,"Arial Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+#cielo{position:fixed;inset:0;width:100%;height:100%;display:block}
+#via{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
+#via::-webkit-scrollbar{display:none}
+.parada{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(75px + clamp(12px,3vh,30px)) max(5vw,16px) 0}
+.parada::before,.parada::after{content:"";position:absolute;top:70px;height:calc(clamp(12px,3vh,30px) + 14px);width:9px;border:1px solid var(--borde);background:repeating-linear-gradient(-35deg,#d4ad82 0 4px,#8c6239 4px 8px)}
+.parada::before{left:max(20%,calc(50% - 300px))}.parada::after{right:max(20%,calc(50% - 300px))}#p0::before,#p0::after{display:none}
+.dentro{position:relative;z-index:1;max-width:880px;max-height:calc(66dvh - 72px);overflow-y:auto;margin:auto;border:4px solid var(--borde);border-radius:22px 30px 24px 28px;padding:clamp(20px,2.8vw,34px);box-shadow:0 7px 0 var(--borde),0 18px 30px #0008;
+ background:var(--clavo) 9px 9px/14px 14px no-repeat,var(--clavo) calc(100% - 9px) 9px/14px 14px no-repeat,var(--clavo) 9px calc(100% - 9px)/14px 14px no-repeat,var(--clavo) calc(100% - 9px) calc(100% - 9px)/14px 14px no-repeat,var(--veta),var(--madera)}
+h2{font-size:clamp(23px,3.8vw,38px);margin-bottom:12px;color:#fff}h2 b,h1 b{font-weight:400;color:var(--maiz)}
+#portada{max-width:720px;margin:auto;text-align:center;padding-top:1vh;display:grid;gap:14px;justify-items:center}
+h1{display:grid;gap:10px;justify-items:center;font-size:clamp(28px,4.8vw,48px);color:#fff;text-shadow:0 4px 0 var(--borde)}h1 img{width:min(560px,100%);height:auto}
+#portada p{color:#fff;font-weight:700;text-shadow:0 1px 8px #0a2e0d,0 0 3px #0a2e0d;font-size:clamp(17px,2.2vw,20px);max-width:34ch;text-wrap:balance}
+#portada .nota{font-size:14px;max-width:44ch}
+button{font:700 16px/1.2 Quicksand,"Trebuchet MS",sans-serif;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--maiz);outline-offset:3px}
+.lleno{font:400 15px/1.1 Bungee,"Arial Black",sans-serif;text-transform:uppercase;background:var(--maiz);color:var(--borde);min-height:52px;padding:0 24px;border:3px solid var(--borde);border-radius:16px;box-shadow:0 4px 0 var(--borde),0 6px 10px #0006}
+.lleno:hover{background:#f0c453}.lleno:active{transform:translateY(3px);box-shadow:0 1px 0 var(--borde)}
+.dos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(14px,3vw,30px);align-items:center}
+.foto{border:3px solid var(--borde);position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/3;border-radius:10px;background:var(--suave);font-size:14px;overflow:hidden}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pasos li{padding-top:16px;background:repeating-linear-gradient(-45deg,var(--maiz) 0 9px,#251206 9px 18px) 0 0/100% 7px no-repeat}
+h3{font-size:17px;margin-bottom:4px;color:var(--maiz)}
+.album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.6vw,16px)}
+#dicho{margin-top:14px;min-height:4.4em}#dicho b{color:var(--maiz)}
+.elenco{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.6vw,18px);margin-top:14px}
+.elenco button{padding:0;display:grid;align-content:start;gap:4px;justify-items:center;line-height:1.2}
+.elenco img{width:100%;height:auto;border-radius:50%;border:3px solid var(--borde);box-shadow:0 4px 0 var(--borde)}
+.elenco small{font-size:14px;font-weight:500}
+.elenco .hop img{animation:hop .7s ease-out}
+@keyframes hop{30%{transform:translateY(-16px) rotate(-9deg)}60%{transform:translateY(0) rotate(7deg)}80%{transform:translateY(-5px)}}
+.ligas{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:16px}
+.ligas a{color:var(--maiz);font-weight:700}.ligas .lleno{color:var(--borde);display:inline-flex;align-items:center;text-decoration:none;font-weight:400}
+dialog .foto{border:0;aspect-ratio:auto;padding:0;background:none}dialog .foto img{position:static;width:auto;height:auto;max-width:100%;max-height:56dvh;border-radius:10px}
+.album button{padding:0;border-radius:10px}
+.album .foto{aspect-ratio:2/1;font-weight:400}
+.album button:hover img{transform:scale(1.06)}.album img{transition:transform .25s}
+.toque{position:absolute;left:68%;bottom:80px;transform:translateX(-50%);background:var(--selva);color:#fff;font:400 13px/1 Bungee,"Arial Black",sans-serif;text-transform:uppercase;border:3px solid var(--borde);box-shadow:0 4px 0 var(--borde);min-height:46px;padding:0 16px;border-radius:16px;white-space:nowrap}
+.toque:hover{background:#1f6237}
+header{position:fixed;inset:0 0 auto;height:56px;z-index:3;background:#fffffff2;border-bottom:1px solid #dfe7e1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(5vw,16px)}
+header::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;background:#cbbf9f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18'%3E%3Cpath d='M0 15h6v-3h4V9h4V6h4V3h14v9h-8V8h4' fill='none' stroke='%236b5f45' stroke-width='2'/%3E%3C/svg%3E") 0 0/36px 18px;border-bottom:3px solid var(--borde);pointer-events:none}
+header img{display:block;width:clamp(130px,16vw,180px);height:auto}header div{display:flex;gap:4px}
+header div a{color:#16241c;text-decoration:none;font-weight:500;font-size:15px;padding:9px 14px;border-radius:20px}header div a:hover{background:#f2f6f3}header [aria-current]{background:#e4f2ec;color:#123a21}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px 14px;pointer-events:none}
+nav>*{pointer-events:auto}
+.r{width:48px;height:48px;flex:none;border-radius:50%;background:var(--veta),var(--madera);border:3px solid var(--borde);color:var(--maiz);display:grid;place-items:center}
+.r:disabled{color:#8c6239;cursor:default}
+.r svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#puntos{display:flex;border:3px solid var(--borde);background:var(--veta),var(--madera);border-radius:24px;padding:0 6px}
+#puntos button{width:34px;height:44px;padding:0;display:grid;place-items:center}
+#puntos button::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;opacity:.45;transition:.2s}
+#puntos [aria-current=true]::before{opacity:1;transform:scale(1.5)}
+#puntos button img{width:28px;height:28px;border-radius:50%;opacity:.75}#puntos button:has(img)::before{display:none}#puntos [aria-current=true] img{opacity:1;outline:3px solid var(--maiz)}
+#aviso{position:fixed;left:50%;top:80px;z-index:2;transform:translateX(-50%);background:var(--maiz);color:var(--borde);border:3px solid var(--borde);font-weight:700;padding:8px 18px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .3s;width:max-content;max-width:calc(100vw - 32px);text-align:center}#aviso.ve{opacity:1}
+#puntos button:focus-visible{outline-color:#fff;outline-offset:-6px;border-radius:14px}
+#son[aria-pressed=true] .no,#son[aria-pressed=false] .si{display:none}
+dialog{border:4px solid var(--borde);border-radius:22px 30px 24px 28px;padding:clamp(18px,4vw,34px);width:min(560px,100vw - 32px);background:var(--veta),var(--madera);color:var(--tinta);box-shadow:0 7px 0 var(--borde)}
+dialog::backdrop{background:#0a2e0dcc}
+dialog[open]{animation:abre .3s ease-out}
+@keyframes abre{from{transform:translateY(24px) scale(.96)}}
+dialog h3{font-size:23px;margin:16px 0 8px}
+#hp p+p{margin-top:10px}#hp a{color:var(--maiz);font-weight:700}
+.pronto{display:inline-block;background:var(--selva);color:#fff;font-weight:700;font-size:14px;padding:4px 12px;border-radius:12px;margin-bottom:10px}
+.pie{display:flex;align-items:center;gap:10px;margin-top:18px}.pie .lleno{margin-left:auto;min-height:48px}
+@media(max-width:799px){.pie{position:sticky;bottom:calc(-1*clamp(18px,4vw,34px));margin:12px 0 calc(-1*clamp(18px,4vw,34px));padding:10px 0 16px;background:var(--madera)}}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{min-height:44px;padding:0 16px;border:3px solid var(--borde);border-radius:14px;background:#6b4a2b;color:#fff}.tabs [aria-pressed=true]{background:var(--maiz);color:var(--borde)}
+.mas{margin-top:14px;font-size:15px}
+@media(min-width:800px){dialog{width:min(920px,100vw - 48px)}dialog[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}dialog h3{margin-top:0}}
+@media(min-width:1000px){.lado .dentro{width:58vw;max-width:800px;margin-left:0}.lado::before{left:14vw}.lado::after{right:auto;left:calc(5vw + min(58vw,800px) - 9vw)}.lado .toque{left:82%}}
+@media(max-width:560px){
+ .dentro{max-height:calc(66dvh - 48px);font-size:15px;line-height:1.38;padding:22px 18px 24px;background-position:4px 4px,calc(100% - 4px) 4px,4px calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),0 0,0 0}
+ h2{font-size:19px;margin-bottom:8px}h3{font-size:15px}
+ .dos{grid-template-columns:minmax(0,1fr);gap:12px}.dos .foto{aspect-ratio:5/2}
+ .pasos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;font-size:14px;line-height:1.3}.pasos li{padding-top:13px}
+ .elenco{gap:6px}.elenco button{font-size:14px}.elenco small{font-size:13px}
+ .album{grid-template-columns:repeat(2,minmax(0,1fr))}.album .foto{aspect-ratio:3/1}
+ .ligas{margin-top:10px;gap:8px 12px;font-size:14px}.ligas .lleno{min-height:46px;font-size:13px;padding:0 13px}
+ #puntos button{width:28px}
+ header .pc{display:none}header div a{padding:9px 10px}
+ .toque{font-size:12px}.mas{margin-top:8px;font-size:13px}.cab h2{margin-bottom:4px}.tabs{margin-bottom:8px}.tabs button{min-height:40px}dialog{font-size:15px}dialog h3{font-size:19px}dialog .foto img{max-height:34dvh}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Mostrada dentro de la página de inicio */
+.marco header,.marco .solo-pagina{display:none}
+.marco .parada{padding-top:clamp(20px,5vh,40px)}
+.marco .parada::before,.marco .parada::after{top:-4px;height:calc(clamp(20px,5vh,40px) + 12px)}
+.marco .dentro{max-height:calc(70dvh - 40px)}
+.marco #aviso{top:14px}
+@media(max-width:560px){.marco .dentro{max-height:calc(100dvh - 172px)}.elenco{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 6px}.elenco button{grid-column:span 2;grid-template-columns:minmax(0,1fr)}.elenco button:nth-child(4){grid-column:2/span 2}.elenco img{width:72px;margin:auto}}
+</style></head><body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<header><a href="https://animayuks.com/" aria-label="Inicio de Animayuks"><img src="img/logo.webp" alt="Animayuks" width="1000" height="201"></a><div><a href="https://animayuks.com/">Inicio</a><a class="pc" aria-current="page">Quiénes somos</a><a class="pc" href="https://animayuks.com/navidad/">Navidad</a><a href="https://animayuks.com/historias">Historias</a></div></header>
+<main id="via" tabindex="0" aria-label="Recorrido de nuestra historia">
+<section class="parada" id="p0"><div id="portada">
+ <h1><span>Quiénes <b>somos</b></span><img src="img/logo.webp" alt="Animayuks" width="1000" height="201"></h1>
+ <p>Personajes, música, historias y shows nacidos en Mérida, Yucatán. Recorre el camino y recoge a los cinco amigos.</p>
+ <button class="lleno" id="empezar">Empezar el viaje con sonido</button>
+</div><button class="toque" data-i="0">Toca los pájaros</button></section>
+<section class="parada lado"><div class="dentro dos"><div class="foto"><img src="img/fauna.webp" alt="Una mano humana junto a una aleta de tortuga, un ala de flamenco, una pata de jaguar y una garra de reptil, con el lema Cuidemos nuestra fauna"></div><div><h2>Nacimos <b>en tierra maya</b></h2><p>Animayuks, Aventuras Silvestres, nació en Mérida, Yucatán, en 2017. Unimos entretenimiento y educación para cuidar la fauna, la naturaleza y nuestra identidad.</p><p class="ligas"><button class="lleno" id="origen">Mira cómo empezó todo</button></p></div></div><button class="toque" data-i="1">Pinta la estela</button></section>
+<section class="parada"><div class="dentro"><h2>Lo que hemos <b>logrado</b></h2><ol class="pasos">
+ <li><h3>10 años</h3><p>Creando personajes, canciones, videos y shows desde 2017.</p></li>
+ <li><h3>Personajes</h3><p>Una pandilla propia, inspirada en la fauna de la península, que junta resolverá aventuras silvestres.</p></li>
+ <li><h3>Historias y leyendas</h3><p>Hemos producido y animado las leyendas más emblemáticas de Yucatán para que muchos puedan conocerlas.</p></li>
+ <li><h3>En vivo</h3><p>La basura en su lugar, Santa Memoria, ¿Quién apagó la Navidad? y Cuidado con lo que dices, entre varias obras en escena.</p></li></ol></div><button class="toque" data-i="2">Toca el tunkul</button></section>
+<section class="parada"><div class="dentro"><h2>Nuestros <b>personajes</b></h2><div class="elenco" id="elenco"></div><p id="dicho" aria-live="polite">Inspirados en la fauna de la península. Toca a cada uno para oírlo y conocerlo.</p></div><button class="toque" data-i="3">Enciende el fuego</button></section>
+<section class="parada"><div class="dentro"><div class="cab"><h2>Los mundos <b>que creamos</b></h2><div class="tabs" role="group" aria-label="Qué ver en la galería"><button id="gm" aria-pressed="true">Momentos</button><button id="gh" aria-pressed="false">Historias</button></div></div><div class="album" id="album"></div><p class="mas">Toca una imagen para conocer su historia. Próximamente, más fotos.</p></div><button class="toque" data-i="4">Abre el códice</button></section>
+<section class="parada lado"><div class="dentro dos"><div class="foto"><img src="img/casa.webp" alt="Fachada de Animayuks, con el logo y los personajes pintados en la pared"></div><div><h2>Esta es <b>nuestra casa</b></h2><p>El entretenimiento es nuestra herramienta. Sembrar valores en los niños, como el respeto por la naturaleza y nuestra cultura, es nuestro propósito.</p><p class="ligas"><a class="lleno" href="https://wa.me/529991166182" target="_blank" rel="noopener">Escríbenos</a><a class="solo-pagina" href="https://animayuks.com/" target="_blank" rel="noopener">Ver nuestros shows</a></p></div></div><button class="toque" data-i="5">Ilumina la pirámide</button></section>
+</main>
+<nav aria-label="Paradas">
+ <button class="r" id="ant" aria-label="Parada anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <div id="puntos"></div>
+ <button class="r" id="sig" aria-label="Parada siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+ <button class="r" id="son" aria-pressed="false" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="si" d="M16.5 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/><path class="no" d="M17 9.500l5 5m0-5l-5 5"/></svg></button>
+</nav>
+<div id="aviso" role="status"></div>
+<dialog id="hoja" aria-labelledby="ht"><div id="hf"></div><div id="hx"><h3 id="ht"></h3><div id="hp"></div><div class="pie"><button class="r" id="fant" aria-label="Imagen anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="r" id="fsig" aria-label="Imagen siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="fn"></span><button class="lleno" id="cerrar">Cerrar</button></div></div></dialog>
+<script>
+/* Las historias de "Los mundos que creamos": agrega una línea por cada imagen nueva en la carpeta img. y = qué altura de la imagen se ve en la miniatura (0 arriba, 100 abajo). */
+// Dos listas: MUNDOS (historias) y MOMENTOS (fotos). d: reseña, un texto por párrafo. pronto: muestra "Próximamente". liga: [texto, dirección] de un enlace.
+const MUNDOS = [
+  {t: 'Leyendas de Yucatán', f: 'leyendas', y: 35, liga: ['Ver el canal en YouTube', 'https://www.youtube.com/channel/UCRFQXSMIte6cIj_3vYAvQIg'], d: ['La Xtabay, el Huay Chivo, el Che Uinic… Los personajes más icónicos de nuestras leyendas cobran vida en dibujos animados.', 'Reúne a la familia, apaga la luz y visítalos en el canal de YouTube de Animayuks.']},
+  {t: 'La leyenda de la Xtabay', f: 'ixtabay', d: ['Cuentan que en un pueblo maya vivían dos mujeres muy hermosas. A Xkeban la juzgaban por sus amores, pero ayudaba a los pobres y cuidaba a los animales. Utz-Colel presumía de virtuosa, pero su corazón era frío.', 'Al morir Xkeban, su tumba se cubrió de xtabentún, una flor de dulce aroma. De la tumba de Utz-Colel brotó el tzacam, un cactus lleno de espinas. Llena de envidia, volvió convertida en la Xtabay, la mujer de cabello largo que espera junto a la ceiba a quienes andan perdidos de noche.']},
+  {t: 'La montaña de la buena suerte', f: 'montana', y: 12, liga: ['Ir a Historias', 'https://animayuks.com/historias'], d: ['Una aventura sobre el miedo, la valentía y la amistad.', 'Es parte de los cuentos que se han escrito para Animayuks y que podrás ver en nuestra página.']},
+  {t: 'El Zot-Chiwo', f: 'zotchiwo', y: 88, d: ['Un peligro en ocho patas.', 'En Animayuks se han escrito varias aventuras silvestres, y este es uno de los primeros capítulos.']},
+  {t: 'La Reina Roja', f: 'reinaroja', y: 30, pronto: true, d: ['Animayuks nos presenta a la primera princesa de su universo, en una historia muy bonita sobre el respeto a uno mismo.', 'Pronto podrás leerla en nuestro apartado de Historias.']},
+  {t: 'Almitas', f: 'almitas', pronto: true, d: ['La historia conmovedora de dos almas gemelas que se separan por un accidente.', 'Pronto estará disponible para leer.']},
+  {t: 'Fango y la Xtabay', f: 'fangosusto', y: 74, d: ['¡Corre, Fango! Aquí nuestro flamenco huye de la mismísima Xtabay.', 'Las ilustraciones de Animayuks se dibujan de forma digital en Clip Studio Paint.']},
+  {t: 'Churpio', f: 'boceto', y: 64, d: ['Churpio es el protagonista del cuento que lleva su nombre, nuestra adaptación de El patito feo. Pero aquí no se convierte en cisne: ¡será un pterodáctilo!', 'En la imagen lo ves en pleno proceso: él ya tiene color, y lo que lo rodea todavía es boceto.']}
+];
+const MOMENTOS = [
+  {t: 'Por fin, todos juntos', f: 'juntos', y: 28, d: ['Dar vida a cada personaje costó mucho esfuerzo y mucho cariño. Esta fue la primera vez que los vimos reunidos, presentándose como los Animayuks.', 'En el camino quedaron esperando su turno Cusuco, el armadillo; Oko, el ocofaisán; y Tomasito, la zarigüeya. ¡Quizá pronto se unan a la aventura!']},
+  {t: 'El equipo crece', f: 'bajos', y: 62, d: ['En los bajos del Palacio, en Mérida, descubrimos que ya éramos un elenco: jóvenes con disciplina en baile y actuación se unieron a nosotros.', 'Juntos nos presentamos en foros otorgados por el Ayuntamiento de Mérida.']},
+  {t: 'Gracias a más de 100 jóvenes', f: 'equipo', y: 8, d: ['Más de 100 chicos han unido su talento y su disciplina para que Animayuks haga espectáculos de calidad.', 'Detrás de cada función hay ensayos, traslados, risas y amistad. A todos los que han sido parte de esta familia: ¡gracias!']},
+  {t: 'Nuestro primer viaje', f: 'cancun', y: 45, d: ['Esdrikids, empresa de espectáculos de Cancún, fue de las primeras en abrirnos sus puertas. Con ellos hicimos nuestro primer viaje y una larga temporada de colaboraciones.', 'Hasta hoy seguimos creando proyectos juntos, gracias a la buena relación con su director, Esdras Andueza.']},
+  {t: 'Nuestra primera Navidad', f: 'arbolito', y: 100, d: ['En el árbol de Navidad de Coca-Cola presentamos Los fantasmas de Chokpool, nuestra primera obra navideña.', 'Fue una experiencia llena de sentimientos, un recuerdo que muchos de los que colaboraron se llevarán para toda la vida.']},
+  {t: 'En el escenario', f: 'escena', y: 66, d: ['Animayuks ha llevado muchas obras a escena. Una de las más emblemáticas es Cuentos de las mil y una noches con Animayuks.', 'En ella mezclamos el mundo de Aladdín con nuestros personajes, y al público le gustó mucho.']},
+  {t: 'Un abrazo que lo dice todo', f: 'municipios', y: 30, d: ['En los municipios de Yucatán, los niños se identifican con Fango y lo reciben así.', 'De ese cariño nacen la empatía y el respeto por los animales de nuestra región.']},
+  {t: 'Aprender para cuidar', f: 'celia', y: 32, d: ['Platicamos con la doctora Celia Sélem Salas, profesora investigadora de la UADY y coordinadora del III Congreso Latinoamericano y del Caribe de Murciélagos, cuyo lema fue «Rompiendo mitos y construyendo realidades».', 'Fue una entrevista amena y divertida que nos enseñó mucho sobre los murciélagos. Así trabajamos: primero preguntamos y aprendemos, y luego lo contamos con dibujos, personajes y mensajes que ayudan a cuidar la flora y la fauna.']}
+];
+// El origen de Aventuras Silvestres, escena por escena. s: sonido de la escena.
+const ORIGEN = [
+  {t: 'Antes de Animayuks', f: 'pregunta', s: 0, d: ['En 2012, el mundo entero hablaba de una antigua profecía maya. Se decía que el 21 de diciembre llegaría el fin del mundo. Algunos anunciaban catástrofes, otros hablaban de señales del cielo, y muchos se preguntaban si los antiguos mayas conocían un secreto que nosotros habíamos olvidado.', 'Pero el mundo no terminó.', 'Años después, una pregunta despertó nuestra imaginación: ¿qué secretos guardaban las antiguas ciudades mayas? ¿Qué habría ocurrido con sus conocimientos, sus templos y sus misterios? ¿Había magia en esa época?', 'Así nació una aventura que nos lleva mucho más atrás en el tiempo, hasta el año 850 después de Cristo, cuando la magia, la naturaleza y los cuatro elementos podrían esconder una historia extraordinaria.']},
+  {t: 'Un lacayo con un gran sueño', f: 'lacayo', s: 1, d: ['Chokpool trabajaba al servicio de los sacerdotes mayas. Se encargaba de pequeños mandados y observaba con atención cada ceremonia, cada ritual y cada secreto que los poderosos sacerdotes guardaban.', 'Aunque muchos lo consideraban presumido y desagradable, él tenía una obsesión: algún día dejaría de servirles y ocuparía un lugar entre ellos.', 'Su único compañero era un zanate negro al que alimentaba todas las tardes. Le contaba sus planes, sus frustraciones y sus grandes ambiciones. El ave nunca respondía, pero Chokpool sentía que, al menos, alguien lo escuchaba.']},
+  {t: 'Los cuatro sacerdotes', f: 'sacerdotes', s: 2, d: ['Cuatro grandes sacerdotes protegían la Piedra de los Elementos. Cada uno dominaba una fuerza de la naturaleza: viento, tierra, agua y fuego. Gracias a su sabiduría, el mundo maya vivía en equilibrio.', 'Chokpool soñaba con aprender sus secretos, pero los sacerdotes consideraban que aún no estaba preparado.', 'Sin rendirse, comenzó a esconderse para observar sus ceremonias y escuchar sus antiguos conjuros. Quería aprender por su cuenta aquello que nadie quería enseñarle.']},
+  {t: 'La premonición', f: 'premonicion', s: 3, d: ['Una mañana, Kabil, el sacerdote de la tierra, despertó aterrorizado. Había tenido una terrible visión: la Piedra de los Elementos se quebraba, el cielo ardía y las grandes ciudades mayas quedaban sumidas en el caos.', 'Los cuatro sacerdotes comprendieron que algo amenazaba el equilibrio de su mundo y comenzaron a buscar la manera de proteger la piedra.', 'Chokpool, que había escuchado todo a escondidas, vio su oportunidad. ¡Era el momento de demostrar todo lo que había aprendido observando sus ceremonias y escuchando sus conjuros!', 'Convencido de que podía ayudarlos, decidió intervenir sin que nadie se lo pidiera. Pero estaba a punto de descubrir que conocer los secretos de la magia no significaba saber utilizarla.']},
+  {t: 'La piedra se rompe', f: 'caos', s: 4, d: ['Chokpool quiso demostrar que podía ayudar a los sacerdotes. Pero al intentar utilizar los conjuros que había aprendido a escondidas, perdió el control de la magia. Una fuerza descontrolada golpeó la Piedra de los Elementos y la hizo pedazos.', 'De pronto, los vientos comenzaron a soplar con furia, la tierra se estremeció y enormes portales aparecieron por todas partes. El caos se apoderó de las ciudades mayas.', 'En medio de la confusión, el pequeño zanate fue arrastrado por uno de aquellos portales y desapareció ante los ojos de Chokpool.']},
+  {t: 'La túnica roja', f: 'tunica', s: 5, d: ['Avergonzado y arrepentido, Chokpool pidió perdón a Yaxkin, el sacerdote del fuego, y le suplicó que le permitiera reparar el daño que había causado y recuperar a su querido zanate.', 'Aunque estaba furioso, Yaxkin decidió darle una oportunidad. Se quitó su sagrada túnica roja y se la entregó a Chokpool, encomendándole una misión: atravesar el portal, encontrar a su amigo y recuperar el fragmento perdido de la Piedra de los Elementos.', 'Chokpool aceptó la encomienda y cruzó el portal dispuesto a corregir su error.']},
+  {t: 'Un mundo desconocido', f: 'merida', s: 6, d: ['Chokpool cayó en un lugar completamente desconocido. Había autos, enormes edificios y personas vestidas de formas extrañas. ¡Había llegado a un mundo muy diferente al suyo!', 'Aturdido y confundido, intentó recordar qué había sucedido. Tenía consigo un fragmento de la Piedra de los Elementos, pero su querido zanate había desaparecido.', 'Desesperado por encontrarlo, decidió crear un pequeño títere con forma de zanate y utilizar su magia para darle voz. Sin imaginarlo, aquel intento provocaría nuevos y divertidos problemas en la ciudad.']},
+  {t: 'Nacen los Animayuks', f: 'nacen', s: 7, d: ['Cuando Chokpool intentó realizar un conjuro con el fragmento de la Piedra de los Elementos, esta liberó una poderosa energía y despertó habilidades extraordinarias en cinco animalitos de la región. ¡Así nacieron los Animayuks!', 'Mientras ellos descubrían sus nuevos poderes, Chokpool comenzaba una aventura que cambiaría su destino. Aunque cometió un gran error, nunca dejó de buscar el reconocimiento que tanto deseaba. Ahora tenía una misión: recuperar el fragmento y devolver la piedra a su época.', '¿Conseguirá reparar el daño que provocó? ¿Recuperará Chokpool a su verdadero zanate?', 'Así comienza una historia que va más allá de la magia: una aventura para proteger a los animales, celebrar nuestra cultura y sembrar en las nuevas generaciones el respeto por la naturaleza.']}
+];
+// Las fichas de Fango, Mila y Lolita vienen de animayuks.com
+const ELENCO = [
+  ['Fango', 'Flamenco', 'Elemento fuego y plumas de luz. Nació en Celestún, lo rescató la mamá de Lolita y creció con las tortugas. No sabe volar.'],
+  ['Mila', 'Jaguar', 'Elemento aire y velocidad extrema. Es la cachorra mayor de una familia de felinos y siempre busca ser la mejor.'],
+  ['Lolita', 'Tortuga', 'Elemento agua y burbujas impenetrables. Nació en Quintana Roo y su madre migró con ella a Celestún para protegerla.'],
+  ['Juancho', 'Toloc', 'Es un toloc, el lagarto de cresta que vive en la península de Yucatán.'],
+  ['Cusuco', 'Armadillo', 'Es un armadillo, el animal acorazado de nuestra selva.']
+];
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const foto = m => `<div class="foto"><img src="img/${esc(m.f)}.webp" alt="${esc(m.t)}" style="object-position:50% ${m.y ?? 50}%"></div>`;
+let lista, gal; function galeria(l) {
+  lista = gal = l; $('#gh').setAttribute('aria-pressed', l === MUNDOS); $('#gm').setAttribute('aria-pressed', l === MOMENTOS);
+  $('#album').innerHTML = l.map((m, i) => `<button data-f="${i}">${foto(m)}</button>`).join('');
+}
+for (const m of MUNDOS) new Image().src = `img/${m.f}.webp`; // precarga
+galeria(MOMENTOS); $('#gh').onclick = () => { S.papel(); galeria(MUNDOS); }; $('#gm').onclick = () => { S.papel(); galeria(MOMENTOS); };
+$('#elenco').innerHTML = ELENCO.map(([n, e], i) => `<button data-e="${i}"><img src="img/${n.toLowerCase()}.webp" alt="" width="260" height="260">${n}<small>${e}</small></button>`).join('');
+const hoja = $('#hoja');
+let fa = 0; function ver(i) {
+  const cuento = lista === ORIGEN; if (cuento && (i < 0 || i >= lista.length)) return;
+  fa = (i + lista.length) % lista.length; const m = lista[fa]; cuento ? S.origen[m.s]() : S.foto(); $('#fant').disabled = cuento && !fa; $('#fsig').disabled = cuento && fa === lista.length - 1; $('#hf').innerHTML = foto(m); $('#ht').textContent = m.t; $('#fn').textContent = `${fa + 1} de ${lista.length}`;
+  $('#hp').innerHTML = (m.pronto ? '<span class="pronto">Próximamente</span>' : '') + m.d.map(q => `<p>${esc(q)}</p>`).join('') + (m.liga ? `<p><a href="${esc(m.liga[1])}" target="_blank" rel="noopener">${esc(m.liga[0])}</a></p>` : ''); hoja.scrollTop = 0;
+}
+$('#album').onclick = e => { const b = e.target.closest('button'); if (b) { lista = gal; ver(+b.dataset.f); hoja.showModal(); } };
+$('#origen').onclick = () => { if (!ac) sonar(true); lista = ORIGEN; for (const m of ORIGEN) new Image().src = `img/${m.f}.webp`; ver(0); hoja.showModal(); };
+$('#fant').onclick = () => ver(fa - 1); $('#fsig').onclick = () => ver(fa + 1);
+hoja.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { e.preventDefault(); ver(fa + d); } });
+$('#elenco').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (!ac) sonar(true); S.voz[b.dataset.e](); const [n, , d] = ELENCO[b.dataset.e]; $('#dicho').innerHTML = `<b>${esc(n)}.</b> ${esc(d)}`; b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); };
+$('#cerrar').onclick = () => hoja.close();
+hoja.onclick = e => { if (e.target === hoja) hoja.close(); };
+
+// ---------- Sonido: todo se genera aquí, sin archivos ----------
+let ac, mas, mus, rui, on = false, prox = 0, paso = 0, baile = -1;
+const hz = n => 440 * 2 ** ((n - 69) / 12);
+function tono(f, t, d, v, tipo = 'sine', f2, dest = mas) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(dest); o.start(t); o.stop(t + d + .02);
+}
+function soplo(t, d, v, f) {
+  const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = rui; s.loop = true;
+  b.type = 'bandpass'; b.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  s.connect(b).connect(g).connect(mas); s.start(t, Math.random()); s.stop(t + d + .02);
+}
+// Música original en 4/4; al abrir el telón suena una melodía de fiesta, también original.
+const acordes = [[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61]];
+const canto = [74, 0, 76, 0, 78, 0, 81, 0, 0, 0, 83, 81, 78, 0, 0, 0, 76, 0, 78, 0, 81, 78, 76, 0, 74, 0, 71, 0, 74, 0, 0, 0];
+const fiesta = [[74, .5], [76, .5], [78, .5], [81, .5], [83, 1], [81, 1], [78, .5], [81, .5], [78, .5], [76, .5], [74, 2], [78, .5], [81, .5], [83, .5], [86, .5], [88, 1], [86, 1], [83, .5], [81, .5], [78, .5], [76, .5], [74, 2]];
+const tunkul = (t, f, v, dest = mas) => { tono(f * 1.25, t, .28, v, 'sine', f, dest); tono(f * 2.7, t, .07, v * .4, 'triangle', 0, dest); };
+function agenda() {
+  if (!ac || ac.state !== 'running') return;
+  if (prox < ac.currentTime) prox = ac.currentTime + .1;
+  while (prox < ac.currentTime + .5) {
+    if (baile >= 0) {
+      const [n, d] = fiesta[baile], q = .42;
+      tono(hz(n + 12), prox, 1.8, .13, 'sine', 0, mus); tono(hz(n), prox, .9, .07, 'triangle', 0, mus); tunkul(prox, 147, .16, mus); tunkul(prox + d * q / 2, 220, .09, mus);
+      prox += d * q; if (++baile >= fiesta.length) { baile = -1; paso = 0; prox += 1.5; }
+    } else {
+      const a = acordes[(paso >> 3) % 4], n = canto[paso % 32];
+      tono(hz(a[[0, 2, 1, 3, 2, 3, 1, 2][paso % 8]]), prox, 1.1, .07, 'triangle', 0, mus);
+      if (n) tono(hz(n), prox, 1.5, .06, 'sine', 0, mus);
+      if ([0, 3, 6].includes(paso % 8)) tunkul(prox, paso % 8 ? 196 : 147, .09, mus);
+      prox += .31; paso++;
+    }
+  }
+}
+function sonar(v) {
+  if (v && !ac) {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    ac = new A(); mas = ac.createGain(); mas.connect(ac.destination); mus = ac.createGain(); mus.gain.value = .6; mus.connect(mas);
+    rui = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = rui.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    setInterval(agenda, 150);
+  }
+  on = v; $('#son').setAttribute('aria-pressed', v);
+  if (ac) { if (v) ac.resume().catch(() => {}); mas.gain.setTargetAtTime(v ? .9 : 0, ac.currentTime, .05); }
+}
+const si = f => () => { if (ac && on) f(ac.currentTime + .02); };
+const S = {
+  papel: si(t => { soplo(t, .15, .3, 3200); soplo(t + .13, .22, .25, 4600); }),
+  foto: si(t => { soplo(t, .05, .5, 2500); soplo(t + .09, .07, .4, 1800); }),
+  0: si(t => { for (let i = 0; i < 6; i++) tono(2100 + i % 3 * 350, t + i * .15, .1, .1, 'sine', 3100 - i % 2 * 900); }),
+  1: si(t => [74, 76, 78, 81, 83].forEach((n, i) => { soplo(t + i * .22, .2, .18, 1500 + i * 400); tono(hz(n), t + i * .22, .7, .09); })),
+  2: si(t => [0, .24, .48, .6, .72, .96, 1.2, 1.32, 1.44, 1.68].forEach((q, i) => tunkul(t + q, i % 2 ? 220 : 165, .4))),
+  3: si(t => { for (let i = 0; i < 26; i++) soplo(t + Math.random() * 2, .03 + Math.random() * .05, .2 + Math.random() * .4, 900 + Math.random() * 2600); }),
+  4: si(t => { soplo(t, .3, .35, 2600); soplo(t + .25, .3, .3, 3600); [86, 90, 93, 98].forEach((n, i) => tono(hz(n), t + .4 + i * .1, .9, .07)); }),
+  origen: [
+    si(t => { soplo(t, 1.8, .3, 500); soplo(t + .5, 1.6, .25, 900); tono(hz(50), t, 2, .16, 'triangle'); }), // viento
+    si(t => { for (let i = 0; i < 3; i++) { tono(900 + i * 150, t + i * .28, .2, .12, 'square', 1700); tono(2400, t + .1 + i * .28, .12, .08, 'sine', 1500); } }), // zanate
+    si(t => [0, .5, 1, 1.25, 1.5].forEach((q, i) => tunkul(t + q, i % 2 ? 196 : 147, .4))), // tunkul
+    si(t => { tono(70, t, 2, .35, 'triangle', 40); [81, 80, 77, 74].forEach((n, i) => tono(hz(n), t + i * .3, .9, .09)); }), // sueño
+    si(t => { soplo(t, .12, .8, 3000); soplo(t + .1, 1.8, .6, 220); for (let i = 0; i < 9; i++) tono(2600 - i * 170, t + .05 + i * .06, .3, .07, 'triangle'); }), // piedra rota
+    si(t => { for (let i = 0; i < 14; i++) soplo(t + Math.random() * 1.2, .05, .35, 900 + Math.random() * 2400); tono(120, t + .9, 1.5, .2, 'sine', 900); soplo(t + .9, 1.5, .3, 1300); }), // fuego y portal
+    si(t => { for (const q of [0, .28]) { tono(392, t + q, .2, .09, 'square'); tono(494, t + q, .2, .09, 'square'); } soplo(t + .5, 1.2, .2, 400); tono(900, t + 1.2, .25, .12, 'square', 1600); }), // ciudad
+    si(t => [74, 78, 81, 86, 83, 86, 90].forEach((n, i) => { tono(hz(n), t + i * .13, 1, .1); tunkul(t + i * .13, 165, .12); }))], // fiesta
+  voz: [
+    si(t => { tono(420, t, .16, .16, 'square', 620); tono(390, t + .22, .2, .16, 'square', 560); }),
+    si(t => { tono(150, t, .6, .3, 'sawtooth', 75); soplo(t, .6, .3, 320); }),
+    si(t => { for (let i = 0; i < 5; i++) tono(300 + i * 70, t + i * .12, .12, .22, 'sine', 620 + i * 90); }),
+    si(t => { for (let i = 0; i < 7; i++) tono(1250 - i * 60, t + i * .08, .05, .12, 'triangle', 800); }),
+    si(t => { for (let i = 0; i < 9; i++) soplo(t + i * .07, .05, .4, 1400 + i % 2 * 900); tono(700, t + .7, .15, .15, 'sine', 1100); })],
+  5: si(t => [74, 78, 81, 86, 90].forEach((n, i) => tono(hz(n), t + i * .09, 1, .1)))
+};
+$('#son').onclick = () => sonar(!on);
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : on && ac.resume(); });
+
+// ---------- Navegación ----------
+const via = $('#via'), N = 6, nombres = ['Portada', 'El origen', 'Logros', 'Personajes', 'Mundos', 'Nuestra casa'];
+$('#puntos').innerHTML = nombres.map((n, i) => `<button data-p="${i}" aria-label="${n}"></button>`).join('');
+let act = -1; const pos = () => via.scrollLeft / via.clientWidth || 0;
+const ir = i => via.scrollTo({left: Math.max(0, Math.min(N - 1, i)) * via.clientWidth, behavior: quieto ? 'auto' : 'smooth'});
+function marca() {
+  const i = Math.round(pos()); if (i === act) return; act = i;
+  document.querySelectorAll('#puntos button').forEach((b, j) => b.setAttribute('aria-current', j === i));
+  $('#ant').disabled = i === 0; $('#sig').disabled = i === N - 1;
+}
+$('#puntos').onclick = e => { const b = e.target.closest('button'); if (b) ir(+b.dataset.p); };
+$('#ant').onclick = () => ir(act - 1); $('#sig').onclick = () => ir(act + 1);
+$('#empezar').onclick = () => { sonar(true); ir(1); };
+addEventListener('keydown', e => { if (hoja.open) return; const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { e.preventDefault(); ir(act + d); } });
+const toc = Array(N).fill(-99); let luces = false;
+via.addEventListener('click', e => {
+  const b = e.target.closest('.toque'); if (!b) return; const i = +b.dataset.i;
+  toc[i] = performance.now() / 1000; if (!ac) sonar(true); sube(i);
+  if (i === 5) { luces = !luces; b.textContent = luces ? 'Apaga la pirámide' : 'Ilumina la pirámide'; if (luces) { S[5](); baile = 0; if (ac) prox = ac.currentTime + .9; } else { baile = -1; paso = 0; } } else S[i]();
+  if (quieto) dibuja(performance.now());
+});
+
+// ---------- Paisaje ----------
+const cv = $('#cielo'), c = cv.getContext('2d'); let W, A, k, base;
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mez = (a, b, t) => { a = rgb(a); b = rgb(b); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const en = (l, p) => { const i = Math.max(0, Math.min(l.length - 2, Math.floor(p))); return mez(l[i], l[i + 1], Math.max(0, Math.min(1, p - i))); };
+const P = {
+  alto: ['#1f6237', '#1b6b4a', '#4f6f22', '#6e4318', '#123a21', '#0a2e0d'],
+  bajo: ['#d6e58a', '#a8e0c0', '#f3cf62', '#f0a345', '#3c9a5c', '#2f7d4a'],
+  m1: ['#6fae55', '#4fa57a', '#a39a35', '#8a5a26', '#1f6237', '#1a5230'],
+  m2: ['#4a9148', '#32924f', '#74822c', '#5f4a22', '#184d2b', '#143f25'],
+  m3: ['#2f7a40', '#287a45', '#4f6a28', '#3c4a22', '#113a20', '#0e311b'],
+  piso: ['#7fae48', '#5c9a4a', '#929a3c', '#5f7436', '#27643c', '#1d5433'],
+  via: ['#e9dfc4', '#e6e0c8', '#ecd9ac', '#c9a273', '#8fa088', '#7f927f'],
+  roca: ['#b9ac8a', '#aeb39a', '#c0a56a', '#a0714a', '#5a7463', '#4b6656']
+};
+const hoja0 = new Image(); hoja0.src = 'img/fondo.webp'; hoja0.onload = () => quieto && dibuja(0);
+function talla() {
+  const d = Math.min(devicePixelRatio || 1, 2); W = via.clientWidth; A = via.clientHeight; cv.width = W * d; cv.height = A * d; c.setTransform(d, 0, 0, d, 0, 0);
+  k = Math.min(A / 760, 1.25) * (W < 560 ? .64 : 1); base = A - Math.max(138, A * .2);
+}
+const suelo = x => base + Math.sin(x / (170 * k)) * 5 * k + Math.sin(x / (410 * k) + 1) * 8 * k;
+const F = (col, f) => { c.fillStyle = col; c.beginPath(); f(); c.fill(); };
+const poli = (...p) => { for (let i = 0; i < p.length; i += 2) c[i ? 'lineTo' : 'moveTo'](p[i], p[i + 1]); c.closePath(); };
+const disco = (x, y, r) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); };
+const azar = Array.from({length: 90}, (_, i) => { const r = n => { const v = Math.sin(i * n + n) * 43758.5; return v - Math.floor(v); }; return [r(12.9), r(78.2), r(37.7)]; });
+const osc = (col, t) => mez(col, '#0c1f12', t), cla = (col, t) => mez(col, '#fff6d8', t);
+// Pirámide escalonada vista de frente. x: centro, y: suelo, w: ancho, h: alto. luz: 0 a 1 enciende las antorchas.
+function piramide(x, y, w, h, col, det, luz, t) {
+  const n = 9, hb = h * .8, som = osc(col, .28), cl = cla(col, .3), a = i => w * (.5 - .032 * i);
+  for (let i = 0; i < n; i++) { const w0 = a(i), y1 = y - hb * i / n, y0 = y - hb * (i + 1) / n, z = hb / n;
+    F(col, () => poli(x - w0, y1, x - w0 + z * .22, y0, x + w0 - z * .22, y0, x + w0, y1)); F(som, () => poli(x + w * .16, y1, x + w * .16, y0, x + w0 - z * .22, y0, x + w0, y1)); F(cl, () => c.rect(x - w0 + z * .2, y0, w0 * 2 - z * .4, Math.max(1, z * .16)));
+    if (det) { F(osc(col, .16), () => { for (let q = 0; q < 6 - (i >> 1); q++) for (const m of [-1, 1]) c.rect(x + m * (w * .13 + (q + .5) * (w0 - w * .15) / (6 - (i >> 1))) - z * .3, y0 + z * .36, z * .6, z * .4); }); } }
+  F(cla(col, .16), () => poli(x - w * .1, y, x - w * .075, y - hb, x + w * .075, y - hb, x + w * .1, y)); c.strokeStyle = osc(col, .3); c.lineWidth = Math.max(.7, h * .006); c.beginPath(); for (let i = 1; i < (det ? 24 : 12); i++) { const v = i / (det ? 24 : 12), q = w * (.082 - .02 * v); c.moveTo(x - q, y - hb * v); c.lineTo(x + q, y - hb * v); } c.stroke();
+  F(cl, () => { poli(x - w * .1, y, x - w * .075, y - hb, x - w * .06, y - hb, x - w * .08, y); poli(x + w * .1, y, x + w * .075, y - hb, x + w * .06, y - hb, x + w * .08, y); });
+  const ty = y - hb, tw = w * .15, th = h * .16; F(col, () => c.rect(x - tw, ty - th, tw * 2, th)); F(som, () => c.rect(x + tw * .45, ty - th, tw * .55, th)); F(luz ? mez('#23170c', '#ffc94a', luz) : osc(col, .62), () => { c.rect(x - tw * .22, ty - th * .66, tw * .44, th * .66); if (det) { c.rect(x - tw * .74, ty - th * .6, tw * .24, th * .6); c.rect(x + tw * .5, ty - th * .6, tw * .24, th * .6); } });
+  F(cl, () => { c.rect(x - tw * 1.08, ty - th * 1.1, tw * 2.16, th * .16); c.rect(x - tw * 1.03, ty - th * .84, tw * 2.06, th * .08); }); if (det) F(col, () => { for (let q = -3; q <= 3; q++) c.rect(x + q * tw * .3 - tw * .08, ty - th * 1.26, tw * .16, th * .17); });
+}
+function copas(off, y, h, col, luz) { // monte bajo del que asoman las pirámides
+  const pp = 620 * k, pi0 = Math.floor(off / pp) - 1; for (let i = pi0; i < (off + W) / pp + 1; i++) { const g = i % 2 ? 1 : .68; piramide(i * pp + pp * .36 - off, y - h * .16, 330 * k * g, 205 * k * g, mez(luz, '#e8d9b0', .42), false, 0, 0); }
+  const w = 74 * k, i0 = Math.floor(off / w) - 1;
+  for (const [cc, m, e] of [[col, 1, 0], [luz, .5, 9]]) for (let i = i0; i < (off + W) / w + 2; i++) { const x = i * w - off, a = h * (.34 + .1 * Math.sin(i * 1.9) + .07 * Math.sin(i * 4.3)); F(cc, () => { c.ellipse(x - e * k, y - a + 26 * k - e * .6 * k, 54 * k * m, 34 * k * m, 0, 0, 7); c.ellipse(x + 26 * k * m - e * k, y - a + 16 * k, 30 * k * m, 24 * k * m, 0, 0, 7); if (!e) c.rect(x - 54 * k, y - a + 26 * k, 108 * k, a + 60 * k); }); }
+}
+function lomas(off, y, h, col, per) { F(col, () => { c.moveTo(0, A); for (let x = 0; x <= W + 8; x += 8) { const u = (x + off) / k; c.lineTo(x, y - h * (.55 + .2 * Math.sin(u / per)) - Math.abs(Math.sin(u / 19)) * 7 * k - Math.abs(Math.sin(u / 31 + 1)) * 9 * k); } c.lineTo(W + 8, A); }); }
+function ceiba(x, y, h, col, fl) {
+  const tr = mez('#a3a07c', col, .35), g = h * .055;
+  F(tr, () => { c.moveTo(x - g * 3.2, y + 4 * k); c.quadraticCurveTo(x - g * 1.1, y - h * .06, x - g, y - h * .3); c.quadraticCurveTo(x - g * 1.3, y - h * .5, x - g * .7, y - h * .72); c.lineTo(x + g * .7, y - h * .72); c.quadraticCurveTo(x + g * 1.3, y - h * .5, x + g, y - h * .3); c.quadraticCurveTo(x + g * 1.1, y - h * .06, x + g * 3.4, y + 4 * k); c.lineTo(x + g * .7, y); c.lineTo(x, y + 4 * k); c.lineTo(x - g * .8, y); });
+  F('#2511062e', () => poli(x + g * .2, y - h * .7, x + g * .7, y - h * .7, x + g, y - h * .3, x + g * 3.2, y + 3 * k, x + g * .5, y));
+  c.strokeStyle = tr; c.lineWidth = g * .75; c.lineCap = 'round'; c.beginPath(); for (const [a, b] of [[-.36, .84], [.36, .86], [-.16, .92], [.17, .93]]) { c.moveTo(x, y - h * .66); c.quadraticCurveTo(x + a * h * .35, y - h * .74, x + a * h, y - h * b); } c.stroke();
+  const n = [[-.36, .86, .19], [.36, .88, .19], [-.17, .95, .2], [.18, .97, .21], [0, .9, .2]];
+  F(col, () => { for (const [a, b, q] of n) { c.moveTo(x + a * h + q * h, y - h * b); c.ellipse(x + a * h, y - h * b, q * h, q * h * .52, 0, 0, 7); } }); F(cla(col, .2), () => { for (const [a, b, q] of n) { c.moveTo(x + a * h, y - h * b - q * h * .2); c.ellipse(x + a * h - q * h * .18, y - h * b - q * h * .18, q * h * .58, q * h * .24, 0, 0, 7); } });
+  if (fl) F(fl, () => { for (let i = 0; i < 22; i++) { const [a, b, q] = n[i % 5], r = azar[i]; disco(x + a * h + (r[0] - .5) * q * h * 1.5, y - h * b + (r[1] - .5) * q * h * .75, h * .016 + r[2] * h * .012); } });
+}
+function agave(x, y, h, col) { for (const [a, l] of [[-1.25, .75], [1.25, .75], [-.95, .9], [.95, .9], [-.6, 1], [.6, 1], [-.28, 1.06], [.28, 1.06], [0, 1.1]]) { const ex = x + Math.sin(a) * h * l, ey = y - Math.cos(a) * h * l, nx = Math.cos(a) * h * .075, ny = Math.sin(a) * h * .075; F(a > 0 ? osc(col, .18) : col, () => { c.moveTo(x - nx * .6, y); c.quadraticCurveTo((x + ex) / 2 - nx, (y + ey) / 2 - ny, ex, ey); c.quadraticCurveTo((x + ex) / 2 + nx, (y + ey) / 2 + ny, x + nx * .6, y); }); } }
+function piedra(x, y, w, h, col) { F(osc(col, .22), () => c.roundRect(x, y - h, w, h, h * .34)); F(col, () => c.roundRect(x, y - h, w * .94, h * .82, h * .3)); }
+const sitios = [
+  (x, y, t, d) => { // ceiba en flor con pájaros
+    ceiba(x, y + 4 * k, 178 * k, '#3f8f45', '#ff8fb8');
+    for (let i = 0; i < 4; i++) { const v = d < 4 ? Math.sin(d / 4 * Math.PI) : 0, bx = x + (i * 26 - 40) * k + v * (i % 2 ? 90 : -110) * k, by = y - (188 + i % 2 * 12) * k - v * (70 + i * 20) * k, al = d < 4 ? Math.sin(d * 26 + i) * 9 * k : 4 * k;
+      F('#12b5b0', () => { c.ellipse(bx, by, 8 * k, 5 * k, 0, 0, 7); disco(bx + 7 * k, by - 4 * k, 4 * k); poli(bx - 7 * k, by, bx - 15 * k, by - 3 * k, bx - 14 * k, by + 3 * k); }); F('#ffd166', () => poli(bx + 10 * k, by - 5 * k, bx + 15 * k, by - 3 * k, bx + 10 * k, by - 2 * k)); F('#e8743a', () => poli(bx - 5 * k, by - 1 * k, bx + 4 * k, by - 1 * k, bx - 3 * k, by - 1 * k - al)); }
+  },
+  (x, y, t, d) => { // estela tallada que se pinta
+    const R = '#cdbf9b', q = arriba[1] ? Math.min(1, d / 1.6) : 0; F('#25110633', () => c.ellipse(x + 8 * k, y + 6 * k, 76 * k, 8 * k, 0, 0, 7)); piedra(x - 66 * k, y + 8 * k, 132 * k, 22 * k, '#b5a680');
+    F('#9d8f6c', () => c.roundRect(x - 50 * k, y - 176 * k, 106 * k, 166 * k, 18 * k)); F(R, () => c.roundRect(x - 54 * k, y - 178 * k, 102 * k, 168 * k, 18 * k)); c.strokeStyle = '#a89a75'; c.lineWidth = 4 * k; c.beginPath(); c.roundRect(x - 44 * k, y - 168 * k, 82 * k, 146 * k, 10 * k); c.stroke();
+    const dib = col => { F(col[0], () => c.rect(x - 40 * k, y - 164 * k, 74 * k, 138 * k)); F(col[1], () => { for (let i = 0; i < 4; i++) { const g = x - 38 * k + i * 18 * k; for (const yy of [y - 160 * k, y - 44 * k]) { c.rect(g, yy + 8 * k, 15 * k, 5 * k); c.rect(g + 4 * k, yy + 3 * k, 11 * k, 5 * k); c.rect(g + 9 * k, yy - 1 * k, 6 * k, 4 * k); } } }); F(col[2], () => disco(x + 16 * k, y - 126 * k, 11 * k)); F(col[3], () => { c.ellipse(x - 8 * k, y - 86 * k, 19 * k, 12 * k, -.2, 0, 7); disco(x + 7 * k, y - 118 * k, 7 * k); }); c.strokeStyle = col[3]; c.lineWidth = 5 * k; c.beginPath(); c.moveTo(x + 6 * k, y - 88 * k); c.quadraticCurveTo(x + 18 * k, y - 100 * k, x + 6 * k, y - 116 * k); c.stroke(); c.lineWidth = 3 * k; c.beginPath(); c.moveTo(x - 8 * k, y - 76 * k); c.lineTo(x - 8 * k, y - 48 * k); c.stroke(); F('#251206', () => poli(x + 12 * k, y - 121 * k, x + 21 * k, y - 112 * k, x + 11 * k, y - 114 * k)); };
+    dib(['#c2b48f', '#a89a75', '#dccfa9', '#a08f69']); if (q) { c.save(); c.beginPath(); c.rect(x - 60 * k, y - 180 * k, 120 * k, 160 * k * q); c.clip(); dib(['#1c9aa0', '#b3301c', '#f2b632', '#ff7aa8']); c.restore(); }
+    if (d < 2.2) for (let j = 0; j < 14; j++) { const v = d / 2.2, a = -Math.PI * (j + .5) / 14; c.globalAlpha = 1 - v; F(['#ec1676', '#f2b632', '#1c9aa0', '#b3301c'][j % 4], () => disco(x + Math.cos(a) * 150 * k * v, y - 100 * k + Math.sin(a) * 110 * k * v + 90 * k * v * v, (5 + j % 3 * 3) * k)); } c.globalAlpha = 1;
+  },
+  (x, y, t, d) => { // tunkul: tambor de tronco sobre piedra
+    piedra(x - 84 * k, y + 8 * k, 78 * k, 34 * k, '#b5a680'); piedra(x + 6 * k, y + 8 * k, 80 * k, 34 * k, '#c4b68f'); piedra(x - 62 * k, y - 24 * k, 124 * k, 22 * k, '#cdbf9b');
+    const b = d < 2 ? Math.sin(d * 34) * 3 * k * (1 - d / 2) : 0, ty = y - 74 * k + b; F('#7a4a2a', () => c.roundRect(x - 78 * k, ty - 28 * k, 156 * k, 58 * k, 27 * k)); F('#9a6238', () => c.roundRect(x - 78 * k, ty - 28 * k, 156 * k, 30 * k, 22 * k)); F('#5a3218', () => c.ellipse(x + 66 * k, ty, 12 * k, 27 * k, 0, 0, 7)); F('#d4ad82', () => c.ellipse(x + 67 * k, ty, 8 * k, 20 * k, 0, 0, 7));
+    F('#251206', () => { c.rect(x - 44 * k, ty - 20 * k, 88 * k, 4 * k); c.rect(x - 44 * k, ty - 4 * k, 88 * k, 4 * k); c.rect(x - 2 * k, ty - 20 * k, 4 * k, 20 * k); }); F('#e9b83f', () => { for (let j = 0; j < 6; j++) { const g = x - 56 * k + j * 18 * k; c.rect(g, ty + 14 * k, 13 * k, 4 * k); c.rect(g + 4 * k, ty + 10 * k, 9 * k, 4 * k); } });
+    for (const m of [-1, 1]) { const g = d < 2.4 ? Math.max(0, Math.sin(d * 13 + (m > 0 ? 0 : Math.PI))) * 26 * k : 12 * k; c.strokeStyle = '#d4ad82'; c.lineWidth = 6 * k; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + m * 62 * k, ty - 78 * k - g); c.lineTo(x + m * 22 * k, ty - 34 * k - g); c.stroke(); F('#2b2018', () => disco(x + m * 21 * k, ty - 34 * k - g, 9 * k)); }
+    if (d < 2.6) for (let j = 0; j < 4; j++) { const v = d * .7 - j * .2; if (v < 0 || v > 1) continue; c.globalAlpha = 1 - v; c.strokeStyle = '#fff4cc'; c.lineWidth = 4 * k; c.beginPath(); c.arc(x, ty, (60 + v * 110) * k, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); } c.globalAlpha = 1;
+  },
+  (x, y, t, d) => { // fogata
+    const g = d < 5 ? 1.55 - d * .1 : 1.05, br = c.createRadialGradient(x, y - 24 * k, 0, x, y - 24 * k, 130 * k * g); br.addColorStop(0, '#ffb45c99'); br.addColorStop(1, '#ffb45c00'); c.fillStyle = br; c.fillRect(x - 210 * k, y - 230 * k, 420 * k, 260 * k);
+    for (const [h, w, col] of [[74, 24, '#e2442f'], [54, 17, '#ff8a2b'], [32, 10, '#ffe08a']]) { const a = h * k * g * (1 + .07 * Math.sin(t * 9 + h)), m = Math.sin(t * 6 + h) * 6 * k; F(col, () => { c.moveTo(x - w * k, y - 4 * k); c.bezierCurveTo(x - w * 1.5 * k, y - a * .5, x - 4 * k, y - a * .5, x + m, y - a); c.bezierCurveTo(x + 6 * k, y - a * .6, x + w * 1.6 * k, y - a * .45, x + w * k, y - 4 * k); }); }
+    for (let j = 0; j < 6; j++) piedra(x + (j * 20 - 62) * k, y + (10 + j % 2 * 3) * k, 23 * k, (17 - j % 2 * 3) * k, j % 2 ? '#8d8068' : '#a3957a'); c.lineCap = 'round'; c.lineWidth = 11 * k; for (const s of [-1, 1]) { c.strokeStyle = s < 0 ? '#5a2f34' : '#7a4440'; c.beginPath(); c.moveTo(x - 34 * k, y + s * 5 * k); c.lineTo(x + 34 * k, y - s * 5 * k); c.stroke(); }
+    if (d < 5) for (let i = 0; i < 16; i++) { const q = (d * .5 + i * .13) % 1; c.globalAlpha = 1 - q; F('#ffd27a', () => disco(x + Math.sin(i * 9 + q * 5) * 46 * k * q, y - (50 + q * 170) * k, 2.4 * k)); c.globalAlpha = 1; }
+  },
+  (x, y, t, d) => { // códice plegado que se abre
+    const a = arriba[4] ? Math.min(1, d / .9) : .1, n = 6, pw = 34 * k * (.35 + .65 * a), by = y - 26 * k, h = 84 * k, z = 15 * k * (1 - a * .55), x0 = x - pw * n / 2; piedra(x - 100 * k, y + 8 * k, 96 * k, 34 * k, '#6f7f6c'); piedra(x - 8 * k, y + 8 * k, 108 * k, 34 * k, '#7d8d78');
+    if (arriba[4]) { const g = c.createLinearGradient(0, by, 0, by - 240 * k); g.addColorStop(0, '#ffe98aaa'); g.addColorStop(1, '#ffe98a00'); F(g, () => poli(x - 90 * k * a, by - 40 * k, x - 150 * k * a, by - 240 * k, x + 150 * k * a, by - 240 * k, x + 90 * k * a, by - 40 * k)); }
+    for (let i = 0; i < n; i++) { const l = x0 + i * pw, q = l + pw, y0 = by - (i % 2 ? z : 0), y1 = by - (i % 2 ? 0 : z); F(i % 2 ? '#e2cd9c' : '#f6e7cb', () => poli(l, y0, l, y0 - h, q, y1 - h, q, y1)); if (a < .4) continue; const cx = l + pw / 2, m = (y0 + y1) / 2, co = ['#b3301c', '#1c7a78', '#d8902a'][i % 3];
+      F(co, () => { c.rect(l + 3 * k, m - h + 6 * k, pw - 6 * k, 5 * k); c.rect(l + 3 * k, m - 11 * k, pw - 6 * k, 5 * k); }); F('#3a2212', () => { for (let j = 0; j < 3; j++) disco(cx + (j - 1) * 7 * k, m - h + 18 * k, 2.2 * k); }); F(co, () => { if (i % 3 === 0) { disco(cx, m - 40 * k, 9 * k); for (let j = 0; j < 8; j++) disco(cx + Math.cos(j * .785) * 13 * k, m - 40 * k + Math.sin(j * .785) * 13 * k, 2 * k); } else if (i % 3 === 1) { c.rect(cx - 11 * k, m - 30 * k, 22 * k, 7 * k); c.rect(cx - 8 * k, m - 38 * k, 16 * k, 7 * k); c.rect(cx - 5 * k, m - 46 * k, 10 * k, 7 * k); c.rect(cx - 2.500 * k, m - 54 * k, 5 * k, 7 * k); } else { c.ellipse(cx - 1 * k, m - 40 * k, 10 * k, 6 * k, -.4, 0, 7); poli(cx + 6 * k, m - 48 * k, cx + 14 * k, m - 52 * k, cx + 9 * k, m - 42 * k); poli(cx - 9 * k, m - 38 * k, cx - 15 * k, m - 26 * k, cx - 4 * k, m - 34 * k); } }); }
+    if (arriba[4]) for (let j = 0; j < 12; j++) { const v = (t * .22 + j / 12) % 1, sx = x + Math.sin(j * 5 + v * 4) * 90 * k * (.3 + v), sy = by - (80 + v * 160) * k; c.globalAlpha = Math.sin(v * Math.PI); F(['#ffce07', '#ff6aa9', '#7fe3ee', '#c3f06a'][j % 4], () => { for (let q = 0; q < 8; q++) { const u = (q % 2 ? 3 : 9) * k, o = q * Math.PI / 4 + t; c[q ? 'lineTo' : 'moveTo'](sx + Math.cos(o) * u, sy + Math.sin(o) * u); } }); } c.globalAlpha = 1;
+  },
+  (x, y, t, d) => { // gran pirámide que se ilumina
+    const q0 = Math.min(1, d / 1.3), e = luces ? q0 : toc[5] < 0 ? 0 : 1 - q0, w = 300 * k, h = 200 * k, by = y + 4 * k;
+    if (e) { const g = c.createRadialGradient(x, y - 100 * k, 0, x, y - 100 * k, 280 * k); g.addColorStop(0, '#ffd86a99'); g.addColorStop(1, '#ffd86a00'); c.globalAlpha = e; c.fillStyle = g; c.fillRect(x - 280 * k, y - 380 * k, 560 * k, 400 * k); c.globalAlpha = 1; }
+    piramide(x, by, w, h, mez('#8f9a86', '#f0cf86', e), true, e, t);
+    if (e) { for (let j = 0; j < 16; j++) { const v = j / 15; if (luces && v > d / 1.8) break; for (const m of [-1, 1]) { const px = x + m * w * (.066 + .022 * v), py = by - h * .8 * (1 - v); c.globalAlpha = e * (.7 + .3 * Math.sin(t * 5 - j * .8)); F('#fff3a0', () => disco(px, py, (3 + v * 2) * k)); } } c.globalAlpha = e; for (const m of [-1, 1]) for (let i = 1; i < 9; i += 2) { const fx = x + m * w * (.49 - .032 * i), fy = by - h * .8 * i / 9; F('#ff8a2b', () => { c.moveTo(fx - 5 * k, fy); c.quadraticCurveTo(fx - 6 * k, fy - 10 * k, fx + Math.sin(t * 8 + i) * 3 * k, fy - 19 * k); c.quadraticCurveTo(fx + 6 * k, fy - 9 * k, fx + 5 * k, fy); }); F('#ffe98a', () => c.ellipse(fx, fy - 5 * k, 2.500 * k, 5 * k, 0, 0, 7)); }
+      const lug = [[-.33, .2], [-.2, .47], [0, .98], [.2, .47], [.33, .2]]; amigos.forEach((a, i) => cara(a, x + lug[i][0] * w, by - h * lug[i][1] - 18 * k - Math.abs(Math.sin(t * 4 + i)) * 11 * k, 21 * k * e)); c.globalAlpha = 1; }
+    if (luces && d < 5) for (let j = 0; j < 46; j++) { const [a, b, r] = azar[j], v = d / 5; c.globalAlpha = Math.min(1, 3 - v * 3); F(['#ffce07', '#03bbd3', '#96c93e', '#ff6aa9'][j % 4], () => { c.save(); c.translate(x + (a - .5) * 420 * k + Math.sin(d * 3 + j) * 10 * k, y - 330 * k * Math.min(1, d * 1.8 + r * .3) + v * v * 340 * k * (.6 + b)); c.rotate(d * 4 + j); c.rect(-4 * k, -2.5 * k, 8 * k, 5 * k); c.restore(); }); } c.globalAlpha = 1;
+  }
+];
+const amigos = ['Fango', 'Mila', 'Lolita', 'Juancho', 'Cusuco'].map(n => { const im = new Image(); im.src = 'img/' + n.toLowerCase() + '.webp'; im.onload = () => quieto && dibuja(0); return {n, im}; });
+const cara = (a, x, y, r) => { if (!a.im.complete || !a.im.naturalWidth) return; F('#fff6e3', () => disco(x, y, r + 3 * k)); c.save(); c.beginPath(); c.arc(x, y, r + k, 0, 7); c.clip(); c.drawImage(a.im, x - r, y - r, r * 2, r * 2); c.restore(); c.strokeStyle = '#502c84'; c.lineWidth = 3 * k; c.beginPath(); c.arc(x, y, r + 2 * k, 0, 7); c.stroke(); };
+const lugar = i => W >= 1000 && (i === 1 || i === 5) ? .82 : .68; // lugar del objeto en cada parada
+const arriba = Array(6).fill(false), listo = i => arriba[i] && (quieto || performance.now() / 1000 - toc[i] > 1.6);
+let av; function sube(i) {
+  if (!i || arriba[i]) return; arriba[i] = true; const a = amigos[i - 1], n = arriba.filter(Boolean).length;
+  $(`#puntos [data-p="${i}"]`).innerHTML = `<img src="img/${a.n.toLowerCase()}.webp" alt="">`;
+  $('#aviso').textContent = n === 5 ? `¡${a.n} se sube y ya están los cinco!` : `¡${a.n} se sube al viaje! Van ${n} de 5`; $('#aviso').classList.add('ve'); clearTimeout(av); av = setTimeout(() => $('#aviso').classList.remove('ve'), 3200);
+}
+function carro(x, y, ang, giro, faro) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  if (faro > 0) { c.globalAlpha = faro; const g = c.createLinearGradient(44 * k, 0, 190 * k, 0); g.addColorStop(0, '#ffe39acc'); g.addColorStop(1, '#ffe39a00'); c.fillStyle = g; c.beginPath(); poli(44 * k, -22 * k, 190 * k, -44 * k, 190 * k, 4 * k, 44 * k, -14 * k); c.fill(); c.globalAlpha = 1; }
+  F('#2b123033', () => c.ellipse(0, 3 * k, 54 * k, 5 * k, 0, 0, 7));
+  F('#502c84', () => c.rect(-44 * k, -57 * k, 78 * k, 4 * k)); amigos.forEach((a, i) => { if (listo(i + 1)) cara(a, (-46 + i * 21) * k, (-74 - (i % 2) * 13) * k, 15 * k); });
+  F('#fff6ea', () => { c.moveTo(-48 * k, -30 * k); c.lineTo(-46 * k, -48 * k); c.quadraticCurveTo(-45 * k, -54 * k, -38 * k, -54 * k); c.lineTo(28 * k, -54 * k); c.quadraticCurveTo(38 * k, -54 * k, 42 * k, -32 * k); });
+  F('#03bbd3', () => c.roundRect(-50 * k, -34 * k, 100 * k, 26 * k, 8 * k)); F('#0290a5', () => c.roundRect(-50 * k, -17 * k, 100 * k, 9 * k, 5 * k));
+  F(faro > .4 ? '#ffe39a' : '#e4f2ec', () => { c.roundRect(-40 * k, -49 * k, 22 * k, 14 * k, 3 * k); c.roundRect(-14 * k, -49 * k, 22 * k, 14 * k, 3 * k); poli(12 * k, -49 * k, 27 * k, -49 * k, 34 * k, -35 * k, 12 * k, -35 * k); }); F('#ffe9a8', () => disco(46 * k, -23 * k, 4.500 * k));
+  for (const rx of [-28, 28]) { F('#2b1230', () => disco(rx * k, -6 * k, 11 * k)); F('#f0e4e8', () => disco(rx * k, -6 * k, 5 * k)); c.strokeStyle = '#2b1230'; c.lineWidth = 2 * k; c.beginPath(); c.moveTo(rx * k - Math.cos(giro) * 5 * k, -6 * k - Math.sin(giro) * 5 * k); c.lineTo(rx * k + Math.cos(giro) * 5 * k, -6 * k + Math.sin(giro) * 5 * k); c.stroke(); }
+  c.restore();
+}
+function dibuja(ms) {
+  const t = quieto ? 1 : ms / 1000, p = pos(), sx = p * W, noc = Math.max(0, Math.min(1, p - 2.500));
+  const g = c.createLinearGradient(0, 0, 0, base); g.addColorStop(0, en(P.alto, p)); g.addColorStop(1, en(P.bajo, p)); c.fillStyle = g; c.fillRect(0, 0, W, A);
+  if (hoja0.naturalWidth) { const e = Math.max(W * 1.25 / 1920, base / 1080); c.globalAlpha = .5; c.drawImage(hoja0, -(1920 * e - W) * p / 5, 0, 1920 * e, 1080 * e); c.globalAlpha = 1; const b = c.createLinearGradient(0, base * .45, 0, base); b.addColorStop(0, en(P.bajo, p) + '00'); b.addColorStop(1, en(P.bajo, p)); c.fillStyle = b; c.fillRect(0, 0, W, base + 2); }
+  if (noc) for (const [a, b, r] of azar) { c.globalAlpha = noc * (.45 + .4 * Math.sin(t * 1.5 + a * 40)); F('#fff', () => disco(a * W, b * base * .7, .7 + r * 1.3)); } c.globalAlpha = 1;
+  const sy = A * (W < 560 ? .15 : .2) + p * p * A * .06; F('#fff3cf', () => disco(W * .86 - p * W * .16, sy, 38 * k)); // sol
+  if (p > 3) { const ly = A * (.42 - Math.min(1, (p - 3) / 1.4) * .24); F('#fff3dc', () => disco(W * .1, ly, 30 * k)); F('#ecd9cf', () => { disco(W * .1 - 9 * k, ly - 6 * k, 6 * k); disco(W * .1 + 8 * k, ly + 9 * k, 4 * k); }); }
+  copas(sx * .12, base, 200 * k, en(P.m1, p), mez(en(P.m1, p), en(P.bajo, p), .3)); lomas(sx * .28 + 300, base - 24 * k, 60 * k, en(P.m2, p), 190);
+  lomas(sx * .55, base - 6 * k, 30 * k, en(P.m3, p), 130);
+  const pw = 150 * k, o2 = sx * .55; for (let i = Math.floor(o2 / pw) - 1; i < (o2 + W) / pw + 1; i++) { const r = azar[(i % 90 + 90) % 90]; if (r[0] > .35) ceiba(i * pw + r[1] * 50 * k - o2, base + 6 * k, (84 + r[2] * 62) * k, mez(en(P.m3, p), en(P.m1, p), .35)); }
+  F(en(P.piso, p), () => { c.moveTo(0, A); for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, suelo(x + sx) - 6 * k); c.lineTo(W + 10, A); });
+  const roca = en(P.roca, p), am = 27 * k; for (let i = Math.floor(sx / am) - 1; i < (sx + W) / am + 1; i++) { const a = azar[(i % 90 + 90) % 90], x = i * am - sx, y = suelo(i * am) + 3 * k; if (Math.sin(i * .11) < -.55) continue; piedra(x, y, am * (.86 + a[0] * .14), (11 + a[1] * 4) * k, roca); piedra(x + am * .45, y - (10 + a[1] * 3) * k, am * (.7 + a[2] * .25), (8 + a[0] * 5) * k, cla(roca, .12)); }
+  const gm = 210 * k; for (let i = Math.floor(sx / gm) - 1; i < (sx + W) / gm + 1; i++) { const a = azar[(i * 7 % 90 + 90) % 90]; agave(i * gm + a[0] * 90 * k - sx, suelo(i * gm + a[0] * 90 * k) + 8 * k, (30 + a[1] * 16) * k, mez('#6fa08c', en(P.m3, p), .3)); }
+  sitios.forEach((f, i) => { const x = i * W + W * lugar(i) - sx; if (Math.abs(x - W / 2) < W * .5 + 260 * k) f(x, suelo(x + sx), t, quieto ? 99 : ms / 1000 - toc[i]); });
+  c.strokeStyle = en(P.via, p); c.lineWidth = 24 * k; c.lineCap = 'butt'; c.beginPath(); for (let x = -10; x <= W + 10; x += 10) c[x < 0 ? 'moveTo' : 'lineTo'](x, suelo(x + sx) + 24 * k); c.stroke();
+  const vc = en(P.via, p), sm = 46 * k; for (let i = Math.floor(sx / sm) - 1; i < (sx + W) / sm + 1; i++) { const a = azar[(i * 3 % 90 + 90) % 90], x = i * sm - sx, y = suelo(i * sm + sm / 2) + 24 * k; F(osc(vc, .13), () => { c.roundRect(x + 2 * k, y - 10 * k, sm * (.5 + a[0] * .3), 8 * k, 3 * k); c.roundRect(x + sm * .4, y + 1 * k, sm * (.4 + a[1] * .35), 8 * k, 3 * k); }); F(cla(roca, .1), () => { c.ellipse(x + a[2] * 20 * k, y + 14 * k, (6 + a[0] * 7) * k, (3 + a[1] * 3) * k, 0, 0, 7); }); if (i % 6 === 0) agave(x, y + (38 + a[2] * 22) * k, (20 + a[0] * 16) * k, mez('#6fa08c', en(P.m3, p), .25)); if (i % 11 === 4) { piedra(x, y + 46 * k, 40 * k, 18 * k, roca); piedra(x + 26 * k, y + 50 * k, 26 * k, 13 * k, cla(roca, .15)); } }
+  const cx = W * (W < 560 ? .2 : .26), gy = suelo(cx + sx) + 25 * k; carro(cx, gy + (quieto ? 0 : Math.sin(t * 11) * .6 * k), Math.atan2(suelo(cx + sx + 20) - suelo(cx + sx - 20), 40), sx / (11 * k), noc);
+  amigos.forEach((a, j) => { const i = j + 1, d = ms / 1000 - toc[i]; if (arriba[i] && !quieto && d < 1.6) { const q = d / 1.6, e = q * q * (3 - 2 * q), x0 = i * W + W * lugar(i) - sx; cara(a, x0 + (cx - x0) * e, base - 70 * k - Math.sin(q * Math.PI) * 130 * k, (34 - 19 * e) * k); } });
+  if (noc && !quieto) for (const [a, b, r] of azar.slice(0, 34)) { const lx = ((a * W + Math.sin(t * .6 + b * 9) * 40 - sx * .7) % W + W) % W, ly = base - b * 190 * k + Math.cos(t * .8 + a * 9) * 16, l = noc * Math.max(0, Math.sin(t * 2 + r * 20)); c.globalAlpha = l * .3; F('#ffe45c', () => disco(lx, ly, 7 * k)); c.globalAlpha = l; F('#fff6a8', () => disco(lx, ly, 2.4 * k)); } c.globalAlpha = 1; // luciérnagas
+  marca();
+}
+new ResizeObserver(() => { const i = Math.max(0, act); talla(); via.scrollTo({left: i * W, behavior: 'auto'}); dibuja(performance.now()); }).observe(via);
+talla(); marca();
+if (quieto) via.addEventListener('scroll', () => requestAnimationFrame(dibuja), {passive: true});
+else {
+  // Fuera de la pantalla no dibuja ni suena (importa cuando va dentro del inicio)
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (ac) visible ? on && !document.hidden && ac.resume() : ac.suspend(); }).observe(via);
+  (function ciclo(ms) { if (visible) dibuja(ms || 0); requestAnimationFrame(ciclo); })();
+}
+}
+</script></body></html>
