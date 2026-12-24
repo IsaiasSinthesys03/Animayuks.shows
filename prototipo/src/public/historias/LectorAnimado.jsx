@@ -38,7 +38,7 @@ export default function LectorAnimado({ cuento, cuentos = [], narrarAlAbrir, onC
       if (e.source !== marco.current?.contentWindow || m?.fuente !== 'animayuks-historia') return
       const v = vivo.current
       if (m.tipo === 'listo') {
-        const n = Math.max(1, Math.min(40, Number(m.escenas) || 1))
+        const n = Math.max(1, Math.min(80, Number(m.escenas) || 1))
         clearTimeout(limite)
         setTotal(n)
         setError(false)

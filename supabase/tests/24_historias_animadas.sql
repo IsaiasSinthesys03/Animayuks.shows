@@ -43,12 +43,14 @@ begin
   begin perform public.guardar_paquete_historia(h, null, portada, pg_temp.escenas(3)); exception when raise_exception then malos := malos + 1; end;
   begin perform public.guardar_paquete_historia(h, paquete, 'https://otro.sitio/x.webp', pg_temp.escenas(3)); exception when raise_exception then malos := malos + 1; end;
   begin perform public.guardar_paquete_historia(h, paquete, portada, pg_temp.escenas(2)); exception when raise_exception then malos := malos + 1; end;
-  begin perform public.guardar_paquete_historia(h, paquete, portada, pg_temp.escenas(41)); exception when raise_exception then malos := malos + 1; end;
+  begin perform public.guardar_paquete_historia(h, paquete, portada, pg_temp.escenas(81)); exception when raise_exception then malos := malos + 1; end;
   begin perform public.guardar_paquete_historia(h, paquete, portada, '[{"texto":"a"},{"texto":" "},{}]'); exception when raise_exception then malos := malos + 1; end;
   begin perform public.guardar_paquete_historia(pdf, paquete, portada, pg_temp.escenas(3)); exception when raise_exception then malos := malos + 1; end;
   if malos <> 9 then raise exception 'PRUEBA FALLIDA HA02: aceptó % paquetes inválidos', 9 - malos; end if;
   raise notice 'HA02 ok: rechaza paquetes de otro sitio, de otro cuento, incompletos o en un cuento PDF';
 
+  perform public.guardar_paquete_historia(h, paquete, portada, pg_temp.escenas(80));
+  if (select num_paginas from public.historias where id = h) <> 80 then raise exception 'PRUEBA FALLIDA HA03: no aceptó 80 escenas'; end if;
   perform public.guardar_paquete_historia(h, paquete, portada, pg_temp.escenas(4));
   select * into f from public.historias where id = h;
   if f.estado <> 'borrador' or f.num_paginas <> 4 or f.paquete_url <> paquete or f.escenas -> 0 <> '{"texto":"Escena 1"}' or f.escenas -> 3 ->> 'texto' <> 'Escena 4' then
