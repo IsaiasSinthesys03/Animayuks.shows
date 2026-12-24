@@ -45,7 +45,8 @@ export const resumenHorarioShow = (showId) => datos(supabase.rpc('resumen_horari
 export const obtenerModalidades = () => datos(supabase.from('modalidades').select('*').order('orden').order('nombre'))
 export const obtenerExtras = () => datos(supabase.from('extras').select('*').order('orden'))
 export const obtenerZonas = () => datos(supabase.from('zonas').select('*').order('nombre'))
-export const obtenerConfiguracion = () => datos(supabase.from('configuracion').select('*').eq('id', 1).single())
+// Solo columnas públicas: el correo de avisos y los datos bancarios no se pueden leer desde el sitio
+export const obtenerConfiguracion = () => datos(supabase.from('configuracion').select('id, nombre_negocio, whatsapp, correo_contacto').eq('id', 1).single())
 export const obtenerPagina = (slug) => datos(supabase.from('paginas').select('*').eq('slug', slug).maybeSingle())
 export const obtenerPreguntas = () => datos(supabase.from('preguntas_frecuentes').select('*').order('orden'))
 

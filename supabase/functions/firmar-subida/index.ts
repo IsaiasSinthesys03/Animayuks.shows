@@ -19,6 +19,9 @@
 //       "archivos": [{ "ruta": "js/historia.js", "tamano": 123 }, ...] }   -> { archivos: [{ url_subida, url_publica, cabeceras }] }
 //     { "accion": "limpiar-paquetes", "historia_id": "uuid" }              -> { ok: true, borrados: n }  (deja la versión en uso)
 //
+//   Espacio usado (barras de Configuración):
+//     { "accion": "medir-almacenamiento" }                                 -> { bytes, archivos, parcial, grupos }
+//
 // El navegador debe enviar en el PUT exactamente las "cabeceras" que devuelve la firma.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -28,6 +31,7 @@ import { AwsClient } from 'npm:aws4fetch@1'
 const MB = 1024 * 1024
 export const MAX_LOTE = 130
 export const MAX_BORRAR = 300
+const MAX_PAGINAS = 50 // de 1,000 archivos cada una, al medir el espacio
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const CACHE_PARA_SIEMPRE = 'public, max-age=31536000, immutable'
 
@@ -125,6 +129,18 @@ export function llavesDeListado(xml: string): { llaves: string[]; siguiente: str
   const truncado = /<IsTruncated>true<\/IsTruncated>/.test(xml)
   const sig = xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/)?.[1] ?? null
   return { llaves, siguiente: truncado ? sig : null }
+}
+/** Suma tamaños de una respuesta XML de ListObjectsV2, separados por carpeta */
+export function pesosDeListado(xml: string) {
+  const pesos = { banners: { bytes: 0, archivos: 0 }, historias: { bytes: 0, archivos: 0 }, otros: { bytes: 0, archivos: 0 } }
+  for (const [, c] of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+    const llave = c.match(/<Key>([^<]*)<\/Key>/)?.[1] ?? ''
+    const bytes = Number(c.match(/<Size>(\d+)<\/Size>/)?.[1] ?? 0)
+    const g = llave.startsWith('landing/banners/') ? 'banners' : llave.startsWith('historias/') ? 'historias' : 'otros'
+    pesos[g].bytes += bytes
+    pesos[g].archivos += 1
+  }
+  return pesos
 }
 // ── FIN REGLAS ───────────────────────────────────────────────────────────────
 
@@ -225,6 +241,35 @@ Deno.serve(async (req) => {
     const fallidos = await borrarRutas(r2, base, [ruta])
     if (fallidos) return responder({ error: 'No se pudo borrar el video.' }, 502)
     return responder({ ok: true })
+  }
+
+  // ── Espacio usado en todo el bucket ────────────────────────────────────────
+  if (cuerpo.accion === 'medir-almacenamiento') {
+    const grupos = pesosDeListado('')
+    let token: string | null = null
+    let paginas = 0
+    do {
+      const url = new URL(base)
+      url.searchParams.set('list-type', '2')
+      if (token) url.searchParams.set('continuation-token', token)
+      const r = await r2.fetch(url.toString()).catch(() => null)
+      if (!r?.ok) return responder({ error: 'No se pudo medir Cloudflare.' }, 502)
+      const xml = await r.text()
+      for (const [g, p] of Object.entries(pesosDeListado(xml))) {
+        const suma = grupos[g as keyof typeof grupos]
+        suma.bytes += p.bytes
+        suma.archivos += p.archivos
+      }
+      token = llavesDeListado(xml).siguiente
+      paginas += 1
+    } while (token && paginas < MAX_PAGINAS)
+    const total = Object.values(grupos)
+    return responder({
+      bytes: total.reduce((t, g) => t + g.bytes, 0),
+      archivos: total.reduce((t, g) => t + g.archivos, 0),
+      parcial: !!token,
+      grupos,
+    })
   }
 
   // ── Historias ──────────────────────────────────────────────────────────────

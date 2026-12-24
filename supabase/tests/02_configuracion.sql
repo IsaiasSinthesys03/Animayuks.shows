@@ -125,7 +125,7 @@ declare v_antes int; v_despues int;
 begin
   update public.configuracion
      set banco = 'BBVA', titular_cuenta = 'Animayuks Prueba', clabe = '012180001234567891';
-  if (select banco from public.configuracion) <> 'BBVA' then
+  if (public.configuracion_admin()).banco <> 'BBVA' then
     raise exception 'PRUEBA FALLIDA C07: el admin no pudo capturar los datos bancarios';
   end if;
   -- Esta prueba mide el texto: si el documento ya tiene PDF, se le quita (dentro de la transacción de prueba)
