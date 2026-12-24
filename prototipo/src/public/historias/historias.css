@@ -589,42 +589,6 @@
 }
 @keyframes esquina { 50% { width: 13cqw; height: 13cqw; } }
 
-.pagina-escena { position: absolute; inset: 0 0 auto; height: 62%; overflow: hidden; }
-.pagina-escena::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 18%;
-  background: linear-gradient(transparent, #fffaf0);
-}
-.pagina-texto {
-  position: absolute;
-  inset: 60% 0 0;
-  padding: 3cqh 9cqw 7cqh;
-  display: flex;
-  align-items: center;
-  font-size: clamp(14px, 5.6cqw, 30px);
-  line-height: 1.45;
-  font-weight: 650;
-  color: #2b2355;
-  text-wrap: pretty;
-}
-.pagina-texto p::first-letter {
-  font-family: var(--font-bungee);
-  font-size: 1.9em;
-  line-height: 0.8;
-  color: var(--acento-fuerte, #7c3aed);
-  margin-right: 0.04em;
-}
-.pagina-numero {
-  position: absolute;
-  inset: auto 0 2.6cqh;
-  text-align: center;
-  font-size: clamp(11px, 3.2cqw, 15px);
-  font-weight: 800;
-  color: #a59bc9;
-}
-.leyendo .pagina-texto { color: #4c1d95; }
 /* Cuento animado: marco 16:9 que cabe completo en el espacio libre */
 .animado-zona { position: relative; display: flex; flex: 1; min-height: 0; align-items: center; justify-content: center; gap: 24px; padding: 12px 16px 0; }
 .animado-caja { flex: 1; min-width: 0; height: 100%; display: grid; place-items: center; container-type: size; }
@@ -730,23 +694,6 @@
   animation: onda 0.9s ease-in-out infinite;
 }
 @keyframes onda { 0%, 100% { height: 5px; } 50% { height: 16px; } }
-
-/* ── Ilustraciones (Escena.jsx) ──────────────────────────────────────────── */
-.esc-titila { animation: titila 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.esc-luciernaga { animation: vuela 6s ease-in-out infinite; }
-.esc-nube { animation: nube-lenta 14s ease-in-out infinite alternate; }
-@keyframes nube-lenta { to { translate: 14px 0; } }
-.esc-onda { animation: onda-agua 4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes onda-agua { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
-.esc-reflejo { animation: titila 4s ease-in-out infinite; }
-.esc-ola { animation: ola 5s ease-in-out infinite alternate; }
-.esc-ola-2 { animation-duration: 7s; }
-@keyframes ola { to { translate: -20px 2px; } }
-.esc-ventana { animation: titila 5s ease-in-out infinite; }
-.esc-fugaz { animation: fugaz-svg 6s ease-in infinite; }
-@keyframes fugaz-svg { 0%, 80% { opacity: 0; translate: 0 0; } 85% { opacity: 1; } 100% { opacity: 0; translate: 120px 50px; } }
-.esc-personaje { animation: flota-svg 5s ease-in-out infinite; }
-@keyframes flota-svg { 50% { translate: 0 -5px; } }
 
 @media (prefers-reduced-motion: reduce) {
   .noche *,

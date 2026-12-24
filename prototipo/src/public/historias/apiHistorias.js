@@ -1,10 +1,6 @@
 // Cuentos reales: los que el admin sube desde el panel (imágenes en Cloudflare R2).
-// Mientras haya menos de MIN_REALES publicados, se completan con los cuentos de ejemplo.
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { CUENTOS } from './datos'
-
-export const MIN_REALES = 3
 
 const SELECT = 'id, slug, titulo, resumen, personaje, edad, valor, minutos, colores, portada_url, nuevo_hasta, destacado, orden, proporcion, tipo, paquete_url, escenas, historia_paginas(numero, imagen_url, imagen_chica_url, ancho, alto, texto, audio_url, audio_segundos)'
 
@@ -15,7 +11,6 @@ export function aCuento(h) {
   const paginas = [...(h.historia_paginas ?? [])].sort((a, b) => a.numero - b.numero)
   return {
     id: h.id,
-    real: true,
     slug: h.slug,
     titulo: h.titulo,
     resumen: h.resumen ?? '',
@@ -47,17 +42,18 @@ async function obtenerCuentos() {
   return data.map(aCuento).filter((c) => c.paquete || c.paginas.length)
 }
 
-/** Estante: reales primero; ejemplos solo mientras haya pocos reales o si la base falla */
+/** Cuentos publicados: null mientras cargan; error si la base no respondió */
 export function useCuentos() {
-  const [estado, setEstado] = useState({ cuentos: null, reales: 0 })
+  const [cuentos, setCuentos] = useState(null)
+  const [error, setError] = useState(false)
+  const [intento, setIntento] = useState(0)
   useEffect(() => {
     let vivo = true
-    obtenerCuentos()
-      .then((reales) => vivo && setEstado({ cuentos: reales.length >= MIN_REALES ? reales : [...reales, ...CUENTOS], reales: reales.length }))
-      .catch(() => vivo && setEstado({ cuentos: CUENTOS, reales: 0 }))
+    obtenerCuentos().then((c) => vivo && setCuentos(c)).catch(() => vivo && setError(true))
     return () => { vivo = false }
-  }, [])
-  return estado
+  }, [intento])
+  const reintentar = () => { setError(false); setIntento((n) => n + 1) }
+  return { cuentos, error, reintentar }
 }
 
 /** Cuento destacado: el que marcó el admin; si no hay, uno distinto cada día */
@@ -71,7 +67,7 @@ export function cuentoDeLaNoche(cuentos) {
 /** Estadística anónima (sin datos personales): abrir / terminar, una vez por visita */
 const contados = new Set()
 export function registrarLectura(cuento, evento) {
-  if (!cuento?.real) return
+  if (!cuento) return
   const clave = `${cuento.slug}:${evento}`
   if (contados.has(clave)) return
   contados.add(clave)

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Headphones, Maximize, RotateCcw, Share2, Volume2, VolumeX, X } from 'lucide-react'
 import { EDADES, PERSONAJES } from './datos'
-import Escena from './Escena'
 import Portada from './Portada'
 
 const VUELO_MS = 900
@@ -78,8 +77,8 @@ function Pagina({ pagina, cuento, leyendo, alPasar, onRepetir, onOtro, otro }) {
       </div>
     )
   }
-  if (tipo === 'pagina' && pagina.imagen) {
-    // Página real: la ilustración del PDF ya trae el texto; el texto va oculto para lectores de pantalla
+  if (tipo === 'pagina') {
+    // La ilustración del PDF ya trae el texto; el texto va oculto para lectores de pantalla
     return (
       <div className={`pagina-pdf ${leyendo ? 'leyendo' : ''}`}>
         <img
@@ -92,16 +91,6 @@ function Pagina({ pagina, cuento, leyendo, alPasar, onRepetir, onOtro, otro }) {
           decoding="async"
         />
         {pagina.texto && <p className="sr-only">{pagina.texto}</p>}
-        {alPasar && <span className="esquina" aria-hidden />}
-      </div>
-    )
-  }
-  if (tipo === 'pagina') {
-    return (
-      <div className={leyendo ? 'leyendo' : ''} style={estilo}>
-        <div className="pagina-escena"><Escena escena={pagina.escena} personaje={cuento.personaje} colores={cuento.colores} /></div>
-        <div className="pagina-texto"><p>{pagina.texto}</p></div>
-        <p className="pagina-numero">{pagina.n}</p>
         {alPasar && <span className="esquina" aria-hidden />}
       </div>
     )

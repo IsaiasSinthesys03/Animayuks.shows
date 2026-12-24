@@ -84,7 +84,7 @@ function Cabecera() {
   )
 }
 
-function Cielo({ onLeer }) {
+function Cielo({ hayCuentos, onLeer }) {
   return (
     <section className="cielo" aria-labelledby="titulo-historias">
       <div className="capa cielo-fondo" style={{ '--p': 0, '--v': 0.1 }}><div className="aurora" /></div>
@@ -158,10 +158,12 @@ function Cielo({ onLeer }) {
           Historias originales con Fango, Lolita y Mila para leer juntos antes de cerrar los ojos.
         </p>
         <div className="entra mt-9 flex flex-wrap gap-3" style={{ '--d': '1s' }}>
-          <button type="button" className="boton-oro" onClick={onLeer}>
-            <BookOpen className="size-5" aria-hidden /> Leer el cuento de esta noche
-          </button>
-          <a href="#estante" className="boton-vidrio">Ver todos los cuentos</a>
+          {hayCuentos && (<>
+            <button type="button" className="boton-oro" onClick={onLeer}>
+              <BookOpen className="size-5" aria-hidden /> Leer el cuento de esta noche
+            </button>
+            <a href="#estante" className="boton-vidrio">Ver todos los cuentos</a>
+          </>)}
         </div>
       </div>
 
@@ -222,10 +224,11 @@ export default function Historias() {
   const [edad, setEdad] = useState('todas')
   const [favoritos, setFavoritos] = useGuardado('historias-favoritos', [])
   const [progreso, setProgreso] = useGuardado('historias-progreso', {})
-  const { cuentos } = useCuentos()
+  const { cuentos, error, reintentar } = useCuentos()
   const lista = cuentos ?? []
   const destacado = useMemo(() => (lista.length ? cuentoDeLaNoche(lista) : null), [cuentos]) // eslint-disable-line react-hooks/exhaustive-deps
   const valores = useMemo(() => ['Todos', ...new Set(lista.map((c) => c.valor))], [cuentos]) // eslint-disable-line react-hooks/exhaustive-deps
+  const variasEdades = new Set(lista.map((c) => c.edad)).size > 1
   const abierto = lista.find((c) => c.slug === slug)
   useEffect(() => { if (abierto) registrarLectura(abierto, 'abrir') }, [abierto])
 
@@ -253,12 +256,25 @@ export default function Historias() {
     <div ref={raiz} className="noche">
       <a href="#estante" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-amber-300 focus:px-4 focus:py-2 focus:font-bold focus:text-indigo-950">Ir a los cuentos</a>
       <Cabecera />
-      <Cielo onLeer={() => destacado && abrir(destacado, document.querySelector('#destacado .libro3d-tapa'))} />
+      <Cielo hayCuentos={!!destacado} onLeer={() => destacado && abrir(destacado, document.querySelector('#destacado .libro3d-tapa'))} />
 
       <main className="contenido-noche pb-24">
         {!destacado ? (
-          <div className="grid min-h-[40vh] place-items-center" role="status">
-            <p className="flex items-center gap-3 font-bold text-indigo-200/80"><MoonStar className="size-6 animate-pulse text-amber-300" aria-hidden /> Buscando cuentos…</p>
+          <div id="estante" className="grid min-h-[40vh] place-items-center px-5 text-center" role="status">
+            {error ? (
+              <div>
+                <p className="font-bungee text-xl text-white">No pudimos cargar los cuentos</p>
+                <p className="mt-2 font-semibold text-indigo-200/80">Revisa tu internet e intenta de nuevo.</p>
+                <button type="button" className="boton-vidrio mt-6" onClick={reintentar}>Intentar de nuevo</button>
+              </div>
+            ) : cuentos ? (
+              <div>
+                <p className="font-bungee text-xl text-white">Muy pronto habrá cuentos aquí</p>
+                <p className="mt-2 font-semibold text-indigo-200/80">Estamos preparando historias nuevas. Vuelve otra noche.</p>
+              </div>
+            ) : (
+              <p className="flex items-center gap-3 font-bold text-indigo-200/80"><MoonStar className="size-6 animate-pulse text-amber-300" aria-hidden /> Buscando cuentos…</p>
+            )}
           </div>
         ) : (<>
         {/* Cuento de esta noche */}
@@ -322,17 +338,18 @@ export default function Historias() {
             <p className="text-sm font-bold text-indigo-300/80" aria-live="polite">{filtrados.length} {filtrados.length === 1 ? 'cuento' : 'cuentos'}</p>
           </div>
 
-          <div className="revela mt-7 space-y-3" style={{ '--d': '0.1s' }}>
-            <div role="group" aria-label="Filtrar por lo que enseña" className="flex flex-wrap gap-2">
+          {/* Los filtros aparecen cuando hay algo que filtrar ("Todos" más dos valores, o varias edades) */}
+          <div className="revela mt-7 space-y-3 empty:hidden" style={{ '--d': '0.1s' }}>
+            {valores.length > 2 && <div role="group" aria-label="Filtrar por lo que enseña" className="flex flex-wrap gap-2">
               {valores.map((v) => (
                 <button key={v} type="button" className="chip" aria-pressed={valor === v} onClick={() => setValor(v)}>{v}</button>
               ))}
-            </div>
-            <div role="group" aria-label="Filtrar por edad" className="flex flex-wrap gap-2">
+            </div>}
+            {variasEdades && <div role="group" aria-label="Filtrar por edad" className="flex flex-wrap gap-2">
               {EDADES.map((e) => (
                 <button key={e.id} type="button" className="chip text-sm" aria-pressed={edad === e.id} onClick={() => setEdad(e.id)}>{e.texto}</button>
               ))}
-            </div>
+            </div>}
           </div>
 
           {filtrados.length === 0 ? (
